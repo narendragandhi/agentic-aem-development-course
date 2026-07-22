@@ -142,7 +142,7 @@ public class BrandPortalSyncProcess implements WorkflowProcess {
             LOG.info("Brand Portal sync completed for: {} (type: {})", payloadPath, syncType);
 
         } catch (Exception e) {
-            LOG.error("Failed to sync to Brand Portal: " + payloadPath, e);
+            LOG.error("Failed to sync to Brand Portal: {}", payloadPath, e);
             throw new WorkflowException("Brand Portal sync failed: " + e.getMessage(), e);
         }
     }
@@ -241,7 +241,7 @@ public class BrandPortalSyncProcess implements WorkflowProcess {
                 }
             }
         } catch (Exception e) {
-            LOG.warn("Failed to update sync metadata for: " + asset.getPath(), e);
+            LOG.warn("Failed to update sync metadata for: {}", asset.getPath(), e);
         }
     }
 }

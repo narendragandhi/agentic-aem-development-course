@@ -129,7 +129,7 @@ public class MetadataEnrichmentProcess implements WorkflowProcess {
             LOG.info("Metadata enrichment completed for: {}", payloadPath);
 
         } catch (PersistenceException e) {
-            LOG.error("Failed to persist metadata enrichment for: " + payloadPath, e);
+            LOG.error("Failed to persist metadata enrichment for: {}", payloadPath, e);
             throw new WorkflowException("Metadata enrichment failed", e);
         }
     }

@@ -108,12 +108,12 @@ jobs:
       - name: Run SpotBugs
         run: |
           cd prototype
-          mvn spotbugs:check || true
+          mvn spotbugs:check
           
       - name: Run Checkstyle
         run: |
           cd prototype
-          mvn checkstyle:check || true
+          mvn checkstyle:check
 
   # Security Scan
   security:

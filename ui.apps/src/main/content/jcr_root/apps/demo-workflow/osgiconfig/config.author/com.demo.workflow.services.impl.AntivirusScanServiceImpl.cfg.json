@@ -1,6 +1,6 @@
 {
     "enabled": true,
-    "scanMode": "MOCK",
+    "scanEngine": "MOCK",
     "clamavHost": "localhost",
     "clamavPort": 3310,
     "connectionTimeout": 5000,

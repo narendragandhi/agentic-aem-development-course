@@ -15,14 +15,16 @@ public interface AntivirusScanService {
      */
     class ScanResult {
         private final boolean clean;
+        private final boolean error;
         private final String threatName;
         private final String scanEngine;
         private final long scanDurationMs;
         private final String details;
 
-        public ScanResult(boolean clean, String threatName, String scanEngine,
+        public ScanResult(boolean clean, boolean error, String threatName, String scanEngine,
                           long scanDurationMs, String details) {
             this.clean = clean;
+            this.error = error;
             this.threatName = threatName;
             this.scanEngine = scanEngine;
             this.scanDurationMs = scanDurationMs;
@@ -31,6 +33,10 @@ public interface AntivirusScanService {
 
         public boolean isClean() {
             return clean;
+        }
+
+        public boolean isError() {
+            return error;
         }
 
         public String getThreatName() {
@@ -50,16 +56,16 @@ public interface AntivirusScanService {
         }
 
         public static ScanResult clean(String engine, long durationMs) {
-            return new ScanResult(true, null, engine, durationMs, "No threats detected");
+            return new ScanResult(true, false, null, engine, durationMs, "No threats detected");
         }
 
         public static ScanResult infected(String threatName, String engine, long durationMs) {
-            return new ScanResult(false, threatName, engine, durationMs,
+            return new ScanResult(false, false, threatName, engine, durationMs,
                 "Threat detected: " + threatName);
         }
 
         public static ScanResult error(String engine, String errorMessage) {
-            return new ScanResult(false, null, engine, 0, "Scan error: " + errorMessage);
+            return new ScanResult(false, true, null, engine, 0, "Scan error: " + errorMessage);
         }
     }
 

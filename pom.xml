@@ -27,10 +27,7 @@
         <aem.port>4502</aem.port>
         <aem.publish.host>localhost</aem.publish.host>
         <aem.publish.port>4503</aem.publish.port>
-        <sling.user>admin</sling.user>
-        <sling.password>admin</sling.password>
-        <vault.user>admin</vault.user>
-        <vault.password>admin</vault.password>
+        <!-- Credentials: set via ~/.m2/settings.xml or environment variables -->
 
         <!-- AEM as a Cloud Service SDK -->
         <aem.sdk.api>2024.11.18598.20241113T125352Z-241000</aem.sdk.api>

@@ -220,6 +220,7 @@ class AntivirusScanServiceImplTest {
             ScanResult result = ScanResult.error("ClamAV", "Connection refused");
 
             assertFalse(result.isClean());
+            assertTrue(result.isError());
             assertEquals("ClamAV", result.getScanEngine());
             assertTrue(result.getDetails().contains("Connection refused"));
         }
@@ -252,6 +253,14 @@ class AntivirusScanServiceImplTest {
             public String restApiKey() { return restApiKey; }
             @Override
             public boolean enabled() { return enabled; }
+            @Override
+            public int maxRetries() { return 3; }
+            @Override
+            public long retryDelayMs() { return 1000; }
+            @Override
+            public int failureThreshold() { return 5; }
+            @Override
+            public long circuitResetTimeoutMs() { return 30000; }
             @Override
             public Class<? extends java.lang.annotation.Annotation> annotationType() {
                 return AntivirusScanServiceImpl.Config.class;

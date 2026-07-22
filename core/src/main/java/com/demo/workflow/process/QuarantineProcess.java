@@ -166,7 +166,7 @@ public class QuarantineProcess implements WorkflowProcess {
             }
 
         } catch (Exception e) {
-            LOG.error("Failed to quarantine asset: " + payloadPath, e);
+            LOG.error("Failed to quarantine asset: {}", payloadPath, e);
             throw new WorkflowException("Quarantine process failed", e);
         }
     }

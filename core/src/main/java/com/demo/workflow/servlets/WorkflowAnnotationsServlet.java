@@ -30,7 +30,8 @@ import java.util.*;
     property = {
         "sling.servlet.paths=/bin/workflow/annotations",
         "sling.servlet.methods=GET",
-        "sling.servlet.methods=POST"
+        "sling.servlet.methods=POST",
+        "sling.auth.requirements=+/bin/workflow/annotations"
     }
 )
 public class WorkflowAnnotationsServlet extends SlingAllMethodsServlet {

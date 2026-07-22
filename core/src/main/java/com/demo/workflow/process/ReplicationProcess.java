@@ -130,7 +130,7 @@ public class ReplicationProcess implements WorkflowProcess {
             LOG.info("Replication {} completed for: {}", actionType.getName(), payloadPath);
 
         } catch (Exception e) {
-            LOG.error("Replication failed for: " + payloadPath, e);
+            LOG.error("Replication failed for: {}", payloadPath, e);
             throw new WorkflowException("Replication failed: " + e.getMessage(), e);
         }
     }

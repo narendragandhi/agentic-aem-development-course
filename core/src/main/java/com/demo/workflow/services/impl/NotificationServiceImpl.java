@@ -3,6 +3,8 @@ package com.demo.workflow.services.impl;
 import com.day.cq.mailer.MessageGateway;
 import com.day.cq.mailer.MessageGatewayService;
 import com.demo.workflow.services.NotificationService;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import org.apache.commons.mail.Email;
 import org.apache.commons.mail.EmailException;
 import org.apache.commons.mail.HtmlEmail;
@@ -317,37 +319,35 @@ public class NotificationServiceImpl implements NotificationService {
             conn.setConnectTimeout(5000);
             conn.setReadTimeout(10000);
 
-            // Build Slack payload
-            StringBuilder payload = new StringBuilder();
-            payload.append("{");
+            // Build Slack payload using Gson
+            JsonObject payload = new JsonObject();
 
             if (channel != null && !channel.isEmpty()) {
-                payload.append("\"channel\":\"").append(escapeJson(channel)).append("\",");
+                payload.addProperty("channel", channel);
             }
-
-            payload.append("\"text\":\"").append(escapeJson(message)).append("\"");
+            payload.addProperty("text", message);
 
             // Add attachments if present
             if (attachments != null && !attachments.isEmpty()) {
-                payload.append(",\"attachments\":[{");
-                payload.append("\"color\":\"").append(attachments.getOrDefault("color", "#36a64f")).append("\",");
-                payload.append("\"fields\":[");
+                JsonArray attachmentsArray = new JsonArray();
+                JsonObject attachment = new JsonObject();
+                attachment.addProperty("color",
+                    String.valueOf(attachments.getOrDefault("color", "#36a64f")));
 
-                List<String> fields = new ArrayList<>();
+                JsonArray fields = new JsonArray();
                 for (Map.Entry<String, Object> entry : attachments.entrySet()) {
                     if (!"color".equals(entry.getKey())) {
-                        fields.add(String.format(
-                            "{\"title\":\"%s\",\"value\":\"%s\",\"short\":true}",
-                            escapeJson(entry.getKey()),
-                            escapeJson(String.valueOf(entry.getValue()))
-                        ));
+                        JsonObject field = new JsonObject();
+                        field.addProperty("title", entry.getKey());
+                        field.addProperty("value", String.valueOf(entry.getValue()));
+                        field.addProperty("short", true);
+                        fields.add(field);
                     }
                 }
-                payload.append(String.join(",", fields));
-                payload.append("]}]");
+                attachment.add("fields", fields);
+                attachmentsArray.add(attachment);
+                payload.add("attachments", attachmentsArray);
             }
-
-            payload.append("}");
 
             try (OutputStream os = conn.getOutputStream()) {
                 os.write(payload.toString().getBytes(StandardCharsets.UTF_8));
@@ -475,13 +475,13 @@ public class NotificationServiceImpl implements NotificationService {
         StringBuilder sb = new StringBuilder();
         sb.append("<!DOCTYPE html><html><body style='font-family: sans-serif;'>");
         sb.append("<h2>Workflow Notification</h2>");
-        sb.append("<p><strong>Workflow:</strong> ").append(context.get("workflowTitle")).append("</p>");
-        sb.append("<p><strong>Content:</strong> ").append(context.get("payloadPath")).append("</p>");
-        sb.append("<p><strong>Current Step:</strong> ").append(context.get("currentStep")).append("</p>");
-        sb.append("<p><strong>Initiated by:</strong> ").append(context.get("initiator")).append("</p>");
+        sb.append("<p><strong>Workflow:</strong> ").append(escapeHtml(String.valueOf(context.get("workflowTitle")))).append("</p>");
+        sb.append("<p><strong>Content:</strong> ").append(escapeHtml(String.valueOf(context.get("payloadPath")))).append("</p>");
+        sb.append("<p><strong>Current Step:</strong> ").append(escapeHtml(String.valueOf(context.get("currentStep")))).append("</p>");
+        sb.append("<p><strong>Initiated by:</strong> ").append(escapeHtml(String.valueOf(context.get("initiator")))).append("</p>");
 
         if (context.containsKey("approvalLevel")) {
-            sb.append("<p><strong>Approval Level:</strong> ").append(context.get("approvalLevel")).append("</p>");
+            sb.append("<p><strong>Approval Level:</strong> ").append(escapeHtml(String.valueOf(context.get("approvalLevel")))).append("</p>");
         }
 
         sb.append("</body></html>");
@@ -544,15 +544,6 @@ public class NotificationServiceImpl implements NotificationService {
 
     private String stripHtml(String html) {
         return html.replaceAll("<[^>]*>", "").replaceAll("\\s+", " ").trim();
-    }
-
-    private String escapeJson(String text) {
-        if (text == null) return "";
-        return text.replace("\\", "\\\\")
-                   .replace("\"", "\\\"")
-                   .replace("\n", "\\n")
-                   .replace("\r", "\\r")
-                   .replace("\t", "\\t");
     }
 
     private String escapeHtml(String text) {

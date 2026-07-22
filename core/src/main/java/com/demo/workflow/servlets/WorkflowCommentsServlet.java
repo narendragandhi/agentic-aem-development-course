@@ -30,7 +30,8 @@ import java.util.*;
         "sling.servlet.paths=/bin/workflow/comments",
         "sling.servlet.methods=GET",
         "sling.servlet.methods=POST",
-        "sling.servlet.methods=DELETE"
+        "sling.servlet.methods=DELETE",
+        "sling.auth.requirements=+/bin/workflow/comments"
     }
 )
 public class WorkflowCommentsServlet extends SlingAllMethodsServlet {

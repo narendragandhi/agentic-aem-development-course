@@ -138,7 +138,7 @@ public class WatermarkProcess implements WorkflowProcess {
             LOG.info("Watermark applied to {} renditions for: {}", processedCount, payloadPath);
 
         } catch (Exception e) {
-            LOG.error("Failed to apply watermark to: " + payloadPath, e);
+            LOG.error("Failed to apply watermark to: {}", payloadPath, e);
             throw new WorkflowException("Watermark process failed", e);
         }
     }
@@ -215,7 +215,7 @@ public class WatermarkProcess implements WorkflowProcess {
             LOG.debug("Created watermarked rendition: {}", watermarkedName);
 
         } catch (Exception e) {
-            LOG.error("Failed to process rendition: " + rendition.getName(), e);
+            LOG.error("Failed to process rendition: {}", rendition.getName(), e);
         }
     }
 

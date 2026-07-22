@@ -1,6 +1,7 @@
 package com.demo.workflow.services.impl;
 
 import com.demo.workflow.services.AntivirusScanService;
+import com.google.gson.JsonObject;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
@@ -85,22 +86,22 @@ public class AntivirusHealthCheck extends HttpServlet {
             }
 
             // Write JSON response
-            out.println("{");
-            out.println("  \"status\": \"" + result.status + "\",");
-            out.println("  \"available\": " + result.available + ",");
-            out.println("  \"engine\": \"" + escapeJson(result.engine) + "\",");
-            out.println("  \"details\": \"" + escapeJson(result.details) + "\",");
-            out.println("  \"timestamp\": " + System.currentTimeMillis());
-            out.println("}");
+            JsonObject json = new JsonObject();
+            json.addProperty("status", result.status.name());
+            json.addProperty("available", result.available);
+            json.addProperty("engine", result.engine);
+            json.addProperty("details", result.details);
+            json.addProperty("timestamp", System.currentTimeMillis());
+            out.println(json.toString());
 
         } catch (Exception e) {
             LOG.error("Health check failed with exception", e);
             response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            out.println("{");
-            out.println("  \"status\": \"ERROR\",");
-            out.println("  \"available\": false,");
-            out.println("  \"details\": \"" + escapeJson(e.getMessage()) + "\"");
-            out.println("}");
+            JsonObject json = new JsonObject();
+            json.addProperty("status", "ERROR");
+            json.addProperty("available", false);
+            json.addProperty("details", e.getMessage() != null ? e.getMessage() : "Unknown error");
+            out.println(json.toString());
         }
     }
 
@@ -170,16 +171,5 @@ public class AntivirusHealthCheck extends HttpServlet {
         boolean available = false;
         String engine = "Unknown";
         String details = "";
-    }
-
-    /**
-     * Escape JSON special characters
-     */
-    private String escapeJson(String text) {
-        if (text == null) return "";
-        return text.replace("\\", "\\\\")
-                   .replace("\"", "\\\"")
-                   .replace("\n", "\\n")
-                   .replace("\r", "\\r");
     }
 }

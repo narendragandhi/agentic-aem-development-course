@@ -42,6 +42,14 @@ public class AgentOrchestrator {
     @Deactivate
     protected void deactivate() {
         executorService.shutdown();
+        try {
+            if (!executorService.awaitTermination(30, TimeUnit.SECONDS)) {
+                executorService.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            executorService.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
         LOG.info("GasTown Agent Orchestrator deactivated");
     }
 

@@ -102,7 +102,7 @@ public class NotificationProcess implements WorkflowProcess {
             LOG.info("Notification sent successfully for: {}", payloadPath);
 
         } catch (Exception e) {
-            LOG.error("Failed to send notification for: " + payloadPath, e);
+            LOG.error("Failed to send notification for: {}", payloadPath, e);
             throw new WorkflowException("Notification failed: " + e.getMessage(), e);
         }
     }

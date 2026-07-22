@@ -1,7 +1,7 @@
 # Agentic AEM Development Course
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-55%20passing-green)](prototype)
+[![Tests](https://img.shields.io/badge/Tests-233%20passing-green)](core/src/test)
 [![AEM Version](https://img.shields.io/badge/AEM-6.5%2B-blue)](https://experienceleague.adobe.com/docs/experience-manager-65.html)
 [![Java](https://img.shields.io/badge/Java-11%2B-orange)](https://www.java.com/)
 
@@ -32,22 +32,32 @@ A comprehensive course on **Agentic Development for AEM** using **BMAD**, **BEAD
 
 ```
 agentic-aem-development-course/
-├── course/                              # 📚 Educational Materials
+├── course/                              # Educational Materials
 │   ├── 00-course-overview/              # Introduction & prerequisites
 │   ├── 01-prd/                          # Product Requirements Document
 │   ├── 02-bmad-phases/                  # BMAD methodology phases
+│   ├── 02-domain-models/                # Domain model documentation
+│   ├── 03-architecture/                 # Architecture documentation
 │   ├── 03-bead-tasks/                   # BEAD task tracking system
 │   ├── 04-gastown-orchestration/        # GasTown agent orchestration
-│   ├── 05-hands-on-labs/                # 8 hands-on labs
+│   ├── 05-ai-tools-setup/               # AI tools configuration
 │   ├── 06-instructor-guide/             # Facilitation guide
 │   ├── 07-slides/                       # Presentation materials
 │   ├── 08-assessments/                  # Knowledge quizzes
-│   └── 09-video-scripts/                # Video content scripts
+│   ├── 09-video-scripts/                # Video content scripts
+│   ├── 10-tdd-integration/              # TDD integration guide
+│   ├── assets/                          # Course assets
+│   ├── labs/                            # Hands-on labs
+│   └── labs-comprehensive/              # Comprehensive lab exercises
 │
-├── core/                                # 🔧 Working AEM Code
+├── core/                                # Java OSGi Bundle (42 source files)
 ├── ui.apps/                             # Application package
 ├── ui.content/                          # Content & workflows
-├── docs/                                # Production patterns
+├── all/                                 # Container package
+├── prototype/                           # GasTown prototype with agents
+├── docker/                              # ClamAV Docker configuration
+├── docs/                                # Production patterns & diagrams
+├── settings.xml.template                # Maven credentials template
 └── .cloudmanager/                       # CI/CD configuration
 ```
 
@@ -64,11 +74,14 @@ agentic-aem-development-course/
 | Feature | Description |
 |---------|-------------|
 | **Antivirus Scanning** | ClamAV integration with MOCK mode for development |
-| **Circuit Breaker** | Resilient external service integration |
+| **Circuit Breaker** | ClamAVConnectionManager with retry + circuit breaker pattern |
 | **Health Monitoring** | REST endpoints for load balancer integration |
-| **Multi-Channel Notifications** | Email and Slack alert support |
-| **Environment Configs** | Separate configs for dev/stage/prod |
-| **25 Unit Tests** | Comprehensive test coverage |
+| **Security Scanner** | XSS, SSRF, XXE, Path Traversal detection |
+| **Multi-Channel Notifications** | Email, Slack, and AEM Inbox support |
+| **Environment Configs** | Separate OSGi configs for author/stage/prod |
+| **Auth-Protected Servlets** | Annotations and comments endpoints require authentication |
+| **XSS Protection** | HTML escaping in all notification templates |
+| **233 Unit Tests** | Comprehensive test coverage across all components |
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -192,20 +205,34 @@ Enterprise approval workflow with escalation and delegation.
 ## Project Structure
 
 ```
-aem-workflow-demo/
-├── core/                              # Java OSGi bundle
+agentic-aem-development-course/
+├── core/                              # Java OSGi bundle (42 source files, 25 test files)
 │   └── src/main/java/com/demo/workflow/
-│       ├── process/                   # Custom workflow process steps
+│       ├── process/                   # Custom workflow process steps (10 processes)
+│       ├── agents/                    # Multi-agent orchestration (AgentOrchestrator)
 │       ├── models/                    # Sling Models for workflow
 │       ├── services/                  # OSGi service interfaces
+│       │   ├── NotificationService
+│       │   ├── AntivirusScanService
+│       │   ├── SecurityScannerService
+│       │   ├── AuditLogService
+│       │   ├── ExternalSystemIntegrationService
+│       │   └── AICodeReviewService
 │       ├── services/impl/             # OSGi service implementations
-│       └── servlets/                  # Sling Servlets
+│       │   ├── ClamAVConnectionManager   # Circuit breaker + retry
+│       │   ├── AntivirusScanServiceImpl
+│       │   ├── NotificationServiceImpl
+│       │   └── ...
+│       └── servlets/                  # Sling Servlets (auth-protected)
+│           ├── WorkflowAnnotationsServlet
+│           └── WorkflowCommentsServlet
 ├── ui.apps/                           # Application package (packageType=application)
 │   └── src/main/content/jcr_root/
 │       └── apps/demo-workflow/
 │           ├── components/            # Workflow-related components
 │           ├── clientlibs/            # Client libraries
 │           ├── dialogs/               # Workflow dialogs
+│           ├── osgiconfig/            # OSGi configs (config.author/stage/prod)
 │           └── install/               # Embedded core bundle
 ├── ui.content/                        # Content package (packageType=content)
 │   └── src/main/content/jcr_root/
@@ -214,8 +241,10 @@ aem-workflow-demo/
 │           ├── models/                # Workflow model definitions
 │           └── launcher/config/       # Launcher configurations
 ├── all/                               # Container package (embeds all)
-└── docs/
-    └── diagrams/                      # Visual documentation
+├── prototype/                         # GasTown prototype with agents
+├── docker/                            # ClamAV Docker config
+├── docs/                              # Visual documentation
+└── settings.xml.template              # Maven credentials template
 ```
 
 ## Custom Workflow Processes
@@ -239,8 +268,12 @@ All workflow processes are located in `com.demo.workflow.process` package.
 
 | Service | Description |
 |---------|-------------|
-| `NotificationService` | Email and notification delivery |
+| `AntivirusScanService` | ClamAV/REST API malware scanning with circuit breaker |
+| `SecurityScannerService` | XSS, SSRF, XXE, Path Traversal detection |
+| `NotificationService` | Email, Slack, and AEM Inbox notification delivery |
+| `AuditLogService` | Audit trail for workflow events |
 | `ExternalSystemIntegrationService` | HTTP-based external API calls |
+| `AICodeReviewService` | AI-powered code review integration |
 | `LlmService` | LLM integration for content summarization |
 
 ## Workflow Step Types
@@ -339,8 +372,15 @@ Launchers automatically trigger workflows based on content events. Configuration
 - Java 11+
 - Maven 3.6+
 - AEM as a Cloud Service SDK (local instance on port 4502)
+- Docker (for ClamAV local development)
 
 ## Installation
+
+### Configure Credentials
+```bash
+cp settings.xml.template ~/.m2/settings.xml
+# Edit ~/.m2/settings.xml with your AEM credentials
+```
 
 ### Build Only
 ```bash
@@ -427,6 +467,19 @@ docker run -d --name clamav -p 3310:3310 clamav/clamav:latest
 curl http://localhost:4502/bin/workflow/health/antivirus
 # Response: {"status":"OK","available":true,"engine":"ClamAV"}
 ```
+
+## Security Practices
+
+This codebase demonstrates production security patterns:
+
+| Pattern | Implementation |
+|---------|---------------|
+| **Sling Auth Requirements** | Servlets require authentication (`sling.auth.requirements`) |
+| **XSS Prevention** | HTML escaping via `escapeHtml()` in all templates |
+| **Credentials in Settings.xml** | No hardcoded passwords — use `settings.xml.template` |
+| **Circuit Breaker** | ClamAVConnectionManager prevents cascade failures |
+| **Error vs Infection** | Tri-state `ScanResult` distinguishes errors from threats |
+| **Parameterized Logging** | SLF4J `{}` placeholders prevent log injection |
 
 ## Documentation
 

@@ -1,6 +1,6 @@
 {
     "enabled": true,
-    "scanMode": "CLAMAV",
+    "scanEngine": "CLAMAV",
     "clamavHost": "clamav-prod.internal",
     "clamavPort": 3310,
     "connectionTimeout": 3000,

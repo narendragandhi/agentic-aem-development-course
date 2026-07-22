@@ -119,6 +119,30 @@ public class AntivirusScanServiceImpl implements AntivirusScanService {
             description = "Enable/disable antivirus scanning"
         )
         boolean enabled() default true;
+
+        @AttributeDefinition(
+            name = "Max Retries",
+            description = "Maximum retry attempts for ClamAV connections"
+        )
+        int maxRetries() default 3;
+
+        @AttributeDefinition(
+            name = "Retry Delay (ms)",
+            description = "Base delay between retries in milliseconds"
+        )
+        long retryDelayMs() default 1000;
+
+        @AttributeDefinition(
+            name = "Failure Threshold",
+            description = "Number of consecutive failures before opening circuit breaker"
+        )
+        int failureThreshold() default 5;
+
+        @AttributeDefinition(
+            name = "Circuit Reset Timeout (ms)",
+            description = "Time in milliseconds before circuit breaker transitions from OPEN to HALF_OPEN"
+        )
+        long circuitResetTimeoutMs() default 30000;
     }
 
     @Reference
@@ -126,12 +150,23 @@ public class AntivirusScanServiceImpl implements AntivirusScanService {
 
     private Config config;
     private String activeScanEngine;
+    private ClamAVConnectionManager connectionManager;
 
     @Activate
     @Modified
     protected void activate(Config config) {
         this.config = config;
         this.activeScanEngine = config.scanEngine();
+        this.connectionManager = new ClamAVConnectionManager(
+            config.clamavHost(),
+            config.clamavPort(),
+            config.connectionTimeout(),
+            config.readTimeout(),
+            config.maxRetries(),
+            config.retryDelayMs(),
+            config.failureThreshold(),
+            config.circuitResetTimeoutMs()
+        );
         LOG.info("Antivirus Scan Service activated with engine: {}", activeScanEngine);
     }
 
@@ -170,13 +205,14 @@ public class AntivirusScanServiceImpl implements AntivirusScanService {
             }
 
             long duration = System.currentTimeMillis() - startTime;
+            String status = result.isClean() ? "CLEAN" : result.isError() ? "ERROR" : "INFECTED";
             LOG.info("Scan completed for {} in {}ms - Result: {}",
-                fileName, duration, result.isClean() ? "CLEAN" : "INFECTED");
+                fileName, duration, status);
 
             return result;
 
         } catch (Exception e) {
-            LOG.error("Error scanning file: " + fileName, e);
+            LOG.error("Error scanning file: {}", fileName, e);
             return ScanResult.error(activeScanEngine, e.getMessage());
         }
     }
@@ -208,7 +244,7 @@ public class AntivirusScanServiceImpl implements AntivirusScanService {
             }
 
         } catch (Exception e) {
-            LOG.error("Error scanning asset: " + assetPath, e);
+            LOG.error("Error scanning asset: {}", assetPath, e);
             return ScanResult.error(activeScanEngine, e.getMessage());
         }
     }
@@ -242,8 +278,7 @@ public class AntivirusScanServiceImpl implements AntivirusScanService {
     private ScanResult scanWithClamAV(InputStream inputStream, String fileName) {
         long startTime = System.currentTimeMillis();
 
-        try (Socket socket = new Socket(config.clamavHost(), config.clamavPort())) {
-            socket.setSoTimeout(config.readTimeout());
+        try (Socket socket = connectionManager.getConnection()) {
 
             OutputStream out = socket.getOutputStream();
             InputStream in = socket.getInputStream();
@@ -306,10 +341,9 @@ public class AntivirusScanServiceImpl implements AntivirusScanService {
      * Scan file using external REST API
      */
     private ScanResult scanWithRestApi(InputStream inputStream, String fileName) {
-        // Placeholder for REST API implementation
-        // This would integrate with services like VirusTotal, MetaDefender, etc.
-        LOG.warn("REST API scanning not yet implemented, returning clean result");
-        return ScanResult.clean("REST_API", 0);
+        // REST API scanning not yet implemented
+        return ScanResult.error("REST_API", "REST API scanning is not implemented. " +
+            "Configure a supported scanEngine (CLAMAV or MOCK) instead.");
     }
 
     /**
@@ -333,26 +367,7 @@ public class AntivirusScanServiceImpl implements AntivirusScanService {
      * Check if ClamAV daemon is reachable
      */
     private boolean checkClamAVConnection() {
-        try (Socket socket = new Socket()) {
-            socket.connect(
-                new java.net.InetSocketAddress(config.clamavHost(), config.clamavPort()),
-                config.connectionTimeout()
-            );
-
-            // Send PING command
-            socket.getOutputStream().write("zPING\0".getBytes(StandardCharsets.UTF_8));
-            socket.getOutputStream().flush();
-
-            byte[] response = new byte[10];
-            int bytesRead = socket.getInputStream().read(response);
-            String result = new String(response, 0, bytesRead, StandardCharsets.UTF_8).trim();
-
-            return "PONG".equals(result);
-
-        } catch (IOException e) {
-            LOG.debug("ClamAV not available: {}", e.getMessage());
-            return false;
-        }
+        return connectionManager.testConnection();
     }
 
     /**

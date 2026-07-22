@@ -142,7 +142,7 @@ public class WorkflowDelegationProcess implements WorkflowProcess {
             LOG.info("Workflow delegation completed for: {}", payloadPath);
 
         } catch (Exception e) {
-            LOG.error("Failed to delegate workflow for: " + payloadPath, e);
+            LOG.error("Failed to delegate workflow for: {}", payloadPath, e);
             throw new WorkflowException("Workflow delegation failed: " + e.getMessage(), e);
         }
     }

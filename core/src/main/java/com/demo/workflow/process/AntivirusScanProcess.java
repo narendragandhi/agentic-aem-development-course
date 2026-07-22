@@ -142,7 +142,14 @@ public class AntivirusScanProcess implements WorkflowProcess {
             }
 
             // Process the scan result
-            String status = result.isClean() ? STATUS_CLEAN : STATUS_INFECTED;
+            String status;
+            if (result.isClean()) {
+                status = STATUS_CLEAN;
+            } else if (result.isError()) {
+                status = STATUS_ERROR;
+            } else {
+                status = STATUS_INFECTED;
+            }
             setWorkflowMetadata(workItem, status, result.getScanEngine(),
                 result.getScanDurationMs(), result.getThreatName(), result.getDetails());
 
@@ -152,6 +159,9 @@ public class AntivirusScanProcess implements WorkflowProcess {
             if (result.isClean()) {
                 LOG.info("Asset {} passed antivirus scan (engine: {}, duration: {}ms)",
                     payloadPath, result.getScanEngine(), result.getScanDurationMs());
+            } else if (result.isError()) {
+                LOG.error("Antivirus scan error for asset {}: {}", payloadPath, result.getDetails());
+                throw new WorkflowException("Antivirus scan error: " + result.getDetails());
             } else {
                 LOG.warn("THREAT DETECTED in asset {}: {} (engine: {})",
                     payloadPath, result.getThreatName(), result.getScanEngine());
@@ -165,7 +175,7 @@ public class AntivirusScanProcess implements WorkflowProcess {
             // Re-throw workflow exceptions
             throw we;
         } catch (Exception e) {
-            LOG.error("Error during antivirus scan for: " + payloadPath, e);
+            LOG.error("Error during antivirus scan for: {}", payloadPath, e);
             setWorkflowMetadata(workItem, STATUS_ERROR, antivirusScanService.getScanEngineName(),
                 0, null, "Scan error: " + e.getMessage());
             throw new WorkflowException("Antivirus scan failed", e);
