@@ -25,7 +25,7 @@ The full AEM SDK requires Adobe repository access. For local development without
 
 | Component | Status | Description |
 |-----------|--------|-------------|
-| **Working Code** | ✅ | Java 11, JUnit 5, TDD |
+| **Working Code** | ✅ | Java 17, JUnit 5, TDD |
 | **Tests** | ✅ 11 passing | Full TDD demonstration |
 | **CLI Tools** | ✅ | BEAD, GasTown Python CLIs |
 | **AI Prompts** | ✅ | Claude, Goose prompts |
@@ -142,7 +142,7 @@ cat agents/AI_AGENT_PROMPTS.md
 ### Goose
 ```yaml
 # Configure in .gastown/config.yaml
-model: claude-3-opus
+model: claude-opus-5
 ```
 
 ### MCP Servers

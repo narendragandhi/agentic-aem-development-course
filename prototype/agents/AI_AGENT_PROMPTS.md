@@ -41,7 +41,7 @@ prototype/
 ```
 
 ## Coding Standards
-- Java 11
+- Java 17
 - JUnit 5 for testing
 - Mockito for mocking
 - SLF4J for logging

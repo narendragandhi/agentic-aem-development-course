@@ -2,7 +2,6 @@ package com.demo.workflow.services.impl;
 
 import com.demo.workflow.services.impl.ClamAVConnectionManager.CircuitState;
 import com.demo.workflow.services.impl.ClamAVConnectionManager.ConnectionStats;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -11,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 
@@ -20,26 +21,84 @@ import static org.junit.jupiter.api.Assertions.*;
  * Unit tests for ClamAVConnectionManager
  *
  * Tests cover:
- * - Circuit breaker state transitions (CLOSED → OPEN → HALF_OPEN → CLOSED)
+ * - Circuit breaker state transitions (CLOSED -> OPEN -> HALF_OPEN -> CLOSED)
  * - Retry logic with exponential backoff
  * - Connection statistics
  * - Manual reset
  * - Timeout behavior
+ *
+ * Failures are simulated with a dead port (connection refused), never by accepting
+ * a connection and closing it: accept-then-close is a *successful* TCP connect from
+ * the client's side, so it never reaches the failure path under test.
  */
 class ClamAVConnectionManagerTest {
 
     private ClamAVConnectionManager manager;
 
     @BeforeEach
-    void setUp() {
-        // Low thresholds for fast testing
+    void setUp() throws IOException {
+        // Low thresholds for fast testing, pointed at a port nothing listens on
         manager = new ClamAVConnectionManager(
-            "localhost", 19999, 1000, 1000,
+            "localhost", deadPort(), 1000, 1000,
             2,     // maxRetries (2 attempts max)
             50,    // retryDelayMs (fast for tests)
             3,     // failureThreshold (3 failures to open circuit)
             100    // circuitResetTimeoutMs (100ms for fast transitions)
         );
+    }
+
+    /**
+     * Reserves an ephemeral port and releases it again, so connecting to it is
+     * refused immediately - what a ClamAV outage looks like to the client.
+     */
+    private static int deadPort() throws IOException {
+        try (ServerSocket probe = new ServerSocket(0)) {
+            return probe.getLocalPort();
+        }
+    }
+
+    /**
+     * Brings a server up on a previously dead port and answers {@code count}
+     * connections, optionally writing {@code reply} to each.
+     */
+    private static ServerSocket bringUp(int port, int count, String reply) throws IOException {
+        ServerSocket server = new ServerSocket();
+        server.setReuseAddress(true);
+        server.bind(new InetSocketAddress(InetAddress.getLoopbackAddress(), port));
+        server.setSoTimeout(2000);
+
+        Thread acceptThread = new Thread(() -> {
+            try {
+                for (int i = 0; i < count; i++) {
+                    try (Socket s = server.accept()) {
+                        if (reply != null) {
+                            InputStream in = s.getInputStream();
+                            in.read(new byte[16]);
+                            OutputStream out = s.getOutputStream();
+                            out.write(reply.getBytes());
+                            out.flush();
+                        }
+                    }
+                }
+            } catch (IOException ignored) {
+                // server closed or test finished
+            }
+        });
+        acceptThread.setDaemon(true);
+        acceptThread.start();
+        return server;
+    }
+
+    /** Drives {@code times} failed connection attempts against a dead port. */
+    private static void failTimes(ClamAVConnectionManager mgr, int times) {
+        for (int i = 0; i < times; i++) {
+            try {
+                mgr.getConnection().close();
+                fail("Expected connection to be refused");
+            } catch (IOException expected) {
+                // expected
+            }
+        }
     }
 
     @Nested
@@ -77,205 +136,87 @@ class ClamAVConnectionManagerTest {
         @Test
         @DisplayName("Should transition to OPEN after failure threshold reached")
         void openAfterThreshold() throws Exception {
-            // Start a server that immediately closes connections (simulating failures)
-            try (ServerSocket server = new ServerSocket(0)) {
-                int port = server.getLocalPort();
-                ClamAVConnectionManager mgr = new ClamAVConnectionManager(
-                    "localhost", port, 500, 500, 1, 10, 3, 100
-                );
+            ClamAVConnectionManager mgr = new ClamAVConnectionManager(
+                "localhost", deadPort(), 500, 500, 1, 10, 3, 100
+            );
 
-                server.setReuseAddress(true);
-                // Accept and immediately close to simulate failure
-                server.setSoTimeout(2000);
-                Thread acceptThread = new Thread(() -> {
-                    try {
-                        for (int i = 0; i < 3; i++) {
-                            Socket s = server.accept();
-                            s.close();
-                        }
-                    } catch (IOException ignored) {}
-                });
-                acceptThread.setDaemon(true);
-                acceptThread.start();
+            failTimes(mgr, 3);
 
-                // Trigger failures
-                for (int i = 0; i < 3; i++) {
-                    try {
-                        mgr.getConnection();
-                    } catch (IOException expected) {}
-                }
-
-                assertEquals(CircuitState.OPEN, mgr.getCircuitState());
-                assertEquals(3, mgr.getFailureCount());
-                acceptThread.join(1000);
-            }
+            assertEquals(CircuitState.OPEN, mgr.getCircuitState());
+            assertEquals(3, mgr.getFailureCount());
         }
 
         @Test
         @DisplayName("Should reject requests when circuit is OPEN")
         void rejectWhenOpen() throws Exception {
-            try (ServerSocket server = new ServerSocket(0)) {
-                int port = server.getLocalPort();
-                ClamAVConnectionManager mgr = new ClamAVConnectionManager(
-                    "localhost", port, 500, 500, 1, 10, 2, 5000
-                );
+            ClamAVConnectionManager mgr = new ClamAVConnectionManager(
+                "localhost", deadPort(), 500, 500, 1, 10, 2, 5000
+            );
 
-                server.setReuseAddress(true);
-                server.setSoTimeout(2000);
-                Thread acceptThread = new Thread(() -> {
-                    try {
-                        for (int i = 0; i < 2; i++) {
-                            Socket s = server.accept();
-                            s.close();
-                        }
-                    } catch (IOException ignored) {}
-                });
-                acceptThread.setDaemon(true);
-                acceptThread.start();
+            failTimes(mgr, 2);
+            assertEquals(CircuitState.OPEN, mgr.getCircuitState());
 
-                // Open the circuit
-                for (int i = 0; i < 2; i++) {
-                    try { mgr.getConnection(); } catch (IOException expected) {}
-                }
-                assertEquals(CircuitState.OPEN, mgr.getCircuitState());
-
-                // Next request should be rejected immediately
-                IOException ex = assertThrows(IOException.class, mgr::getConnection);
-                assertTrue(ex.getMessage().contains("Circuit breaker is OPEN"));
-                acceptThread.join(1000);
-            }
+            // Next request should be rejected immediately, without touching the socket
+            IOException ex = assertThrows(IOException.class, mgr::getConnection);
+            assertTrue(ex.getMessage().contains("Circuit breaker is OPEN"));
         }
 
         @Test
         @DisplayName("Should transition to HALF_OPEN after timeout")
         void halfOpenAfterTimeout() throws Exception {
-            try (ServerSocket server = new ServerSocket(0)) {
-                int port = server.getLocalPort();
-                ClamAVConnectionManager mgr = new ClamAVConnectionManager(
-                    "localhost", port, 500, 500, 1, 10, 2, 50
-                );
+            ClamAVConnectionManager mgr = new ClamAVConnectionManager(
+                "localhost", deadPort(), 500, 500, 1, 10, 2, 50
+            );
 
-                server.setReuseAddress(true);
-                server.setSoTimeout(2000);
-                Thread acceptThread = new Thread(() -> {
-                    try {
-                        for (int i = 0; i < 3; i++) {
-                            Socket s = server.accept();
-                            s.close();
-                        }
-                    } catch (IOException ignored) {}
-                });
-                acceptThread.setDaemon(true);
-                acceptThread.start();
+            failTimes(mgr, 2);
+            assertEquals(CircuitState.OPEN, mgr.getCircuitState());
 
-                // Open the circuit
-                for (int i = 0; i < 2; i++) {
-                    try { mgr.getConnection(); } catch (IOException expected) {}
-                }
-                assertEquals(CircuitState.OPEN, mgr.getCircuitState());
+            // Wait for circuit reset timeout
+            Thread.sleep(100);
 
-                // Wait for circuit reset timeout
-                Thread.sleep(100);
-
-                // Next attempt should transition to HALF_OPEN and succeed or fail
-                try { mgr.getConnection(); } catch (IOException expected) {}
-                // After attempt, should be either HALF_OPEN or CLOSED (if succeeded) or OPEN (if failed)
-                CircuitState state = mgr.getCircuitState();
-                assertTrue(state == CircuitState.HALF_OPEN || state == CircuitState.CLOSED || state == CircuitState.OPEN,
-                    "State should be HALF_OPEN, CLOSED, or OPEN after timeout: " + state);
-                acceptThread.join(1000);
-            }
+            // The request is let through (HALF_OPEN) rather than short-circuited,
+            // which is what distinguishes HALF_OPEN from OPEN externally
+            IOException ex = assertThrows(IOException.class, mgr::getConnection);
+            assertFalse(ex.getMessage().contains("Circuit breaker is OPEN"),
+                "Request should have been attempted, not rejected: " + ex.getMessage());
         }
 
         @Test
         @DisplayName("Should recover to CLOSED from HALF_OPEN on success")
         void recoverFromHalfOpen() throws Exception {
-            try (ServerSocket server = new ServerSocket(0)) {
-                int port = server.getLocalPort();
-                ClamAVConnectionManager mgr = new ClamAVConnectionManager(
-                    "localhost", port, 500, 500, 1, 10, 2, 50
-                );
+            int port = deadPort();
+            ClamAVConnectionManager mgr = new ClamAVConnectionManager(
+                "localhost", port, 500, 500, 1, 10, 2, 50
+            );
 
-                server.setReuseAddress(true);
-                server.setSoTimeout(2000);
+            failTimes(mgr, 2);
+            assertEquals(CircuitState.OPEN, mgr.getCircuitState());
 
-                // First two connections fail
-                Thread acceptThread = new Thread(() -> {
-                    try {
-                        Socket s1 = server.accept();
-                        s1.close();
-                        Socket s2 = server.accept();
-                        s2.close();
-                        // Third succeeds
-                        Socket s3 = server.accept();
-                        s3.getOutputStream().write("PONG".getBytes());
-                        s3.getOutputStream().flush();
-                        s3.close();
-                    } catch (IOException ignored) {}
-                });
-                acceptThread.setDaemon(true);
-                acceptThread.start();
-
-                // Open circuit
-                for (int i = 0; i < 2; i++) {
-                    try { mgr.getConnection(); } catch (IOException expected) {}
-                }
-                assertEquals(CircuitState.OPEN, mgr.getCircuitState());
-
-                // Wait for timeout to HALF_OPEN
+            // ClamAV comes back up, and the reset timeout elapses
+            try (ServerSocket server = bringUp(port, 1, null)) {
                 Thread.sleep(100);
 
-                // Successful connection should recover to CLOSED
                 try (Socket socket = mgr.getConnection()) {
                     assertNotNull(socket);
                 }
                 assertEquals(CircuitState.CLOSED, mgr.getCircuitState());
-                acceptThread.join(1000);
             }
         }
 
         @Test
         @DisplayName("Should return to OPEN from HALF_OPEN on failure")
         void failBackToOpen() throws Exception {
-            try (ServerSocket server = new ServerSocket(0)) {
-                int port = server.getLocalPort();
-                ClamAVConnectionManager mgr = new ClamAVConnectionManager(
-                    "localhost", port, 500, 500, 1, 10, 2, 50
-                );
+            ClamAVConnectionManager mgr = new ClamAVConnectionManager(
+                "localhost", deadPort(), 500, 500, 1, 10, 2, 50
+            );
 
-                server.setReuseAddress(true);
-                server.setSoTimeout(2000);
+            failTimes(mgr, 2);
 
-                // First two connections fail, then third also fails
-                Thread acceptThread = new Thread(() -> {
-                    try {
-                        Socket s1 = server.accept();
-                        s1.close();
-                        Socket s2 = server.accept();
-                        s2.close();
-                        Thread.sleep(100);
-                        Socket s3 = server.accept();
-                        s3.close();
-                    } catch (Exception ignored) {}
-                });
-                acceptThread.setDaemon(true);
-                acceptThread.start();
+            // Wait for timeout, then fail the HALF_OPEN probe
+            Thread.sleep(100);
+            failTimes(mgr, 1);
 
-                // Open circuit
-                for (int i = 0; i < 2; i++) {
-                    try { mgr.getConnection(); } catch (IOException expected) {}
-                }
-
-                // Wait for timeout
-                Thread.sleep(100);
-
-                // Fail during HALF_OPEN
-                try { mgr.getConnection(); } catch (IOException expected) {}
-
-                // Should be back to OPEN
-                assertEquals(CircuitState.OPEN, mgr.getCircuitState());
-                acceptThread.join(1000);
-            }
+            assertEquals(CircuitState.OPEN, mgr.getCircuitState());
         }
     }
 
@@ -286,22 +227,11 @@ class ClamAVConnectionManagerTest {
         @Test
         @DisplayName("Should return socket on successful connection")
         void successfulConnection() throws Exception {
-            try (ServerSocket server = new ServerSocket(0)) {
-                int port = server.getLocalPort();
+            int port = deadPort();
+            try (ServerSocket server = bringUp(port, 1, null)) {
                 ClamAVConnectionManager mgr = new ClamAVConnectionManager(
                     "localhost", port, 500, 500, 2, 10, 3, 100
                 );
-
-                server.setReuseAddress(true);
-                server.setSoTimeout(2000);
-                Thread acceptThread = new Thread(() -> {
-                    try {
-                        Socket s = server.accept();
-                        s.close();
-                    } catch (IOException ignored) {}
-                });
-                acceptThread.setDaemon(true);
-                acceptThread.start();
 
                 try (Socket socket = mgr.getConnection()) {
                     assertNotNull(socket);
@@ -313,45 +243,27 @@ class ClamAVConnectionManagerTest {
                 assertEquals(1, stats.successful);
                 assertEquals(0, stats.failed);
                 assertEquals(0, stats.currentFailureCount);
-                acceptThread.join(1000);
             }
         }
 
         @Test
         @DisplayName("Should reset failure count on success")
         void resetFailureCountOnSuccess() throws Exception {
-            try (ServerSocket server = new ServerSocket(0)) {
-                int port = server.getLocalPort();
-                ClamAVConnectionManager mgr = new ClamAVConnectionManager(
-                    "localhost", port, 500, 500, 2, 10, 3, 100
-                );
+            int port = deadPort();
+            ClamAVConnectionManager mgr = new ClamAVConnectionManager(
+                "localhost", port, 500, 500, 2, 10, 3, 100
+            );
 
-                server.setReuseAddress(true);
-                server.setSoTimeout(2000);
+            // First call fails (threshold is 3, so the circuit stays CLOSED)
+            failTimes(mgr, 1);
+            assertTrue(mgr.getFailureCount() > 0);
 
-                // First accept one failure, then one success
-                Thread acceptThread = new Thread(() -> {
-                    try {
-                        Socket s1 = server.accept();
-                        s1.close();
-                        Socket s2 = server.accept();
-                        s2.getOutputStream().write("OK".getBytes());
-                        s2.close();
-                    } catch (IOException ignored) {}
-                });
-                acceptThread.setDaemon(true);
-                acceptThread.start();
-
-                // First attempt fails
-                try { mgr.getConnection(); } catch (IOException expected) {}
-                assertTrue(mgr.getFailureCount() > 0);
-
-                // Second attempt succeeds - should reset failure count
+            // Second call succeeds once the server is up - should reset failure count
+            try (ServerSocket server = bringUp(port, 1, null)) {
                 try (Socket socket = mgr.getConnection()) {
                     assertNotNull(socket);
                 }
                 assertEquals(0, mgr.getFailureCount());
-                acceptThread.join(1000);
             }
         }
     }
@@ -363,39 +275,21 @@ class ClamAVConnectionManagerTest {
         @Test
         @DisplayName("Should return true when PONG received")
         void testConnectionSuccess() throws Exception {
-            try (ServerSocket server = new ServerSocket(0)) {
-                int port = server.getLocalPort();
+            int port = deadPort();
+            try (ServerSocket server = bringUp(port, 1, "PONG")) {
                 ClamAVConnectionManager mgr = new ClamAVConnectionManager(
                     "localhost", port, 500, 500, 2, 10, 3, 100
                 );
 
-                server.setReuseAddress(true);
-                server.setSoTimeout(2000);
-                Thread acceptThread = new Thread(() -> {
-                    try {
-                        Socket s = server.accept();
-                        InputStream in = s.getInputStream();
-                        byte[] buf = new byte[10];
-                        in.read(buf);
-                        OutputStream out = s.getOutputStream();
-                        out.write("PONG".getBytes());
-                        out.flush();
-                        s.close();
-                    } catch (IOException ignored) {}
-                });
-                acceptThread.setDaemon(true);
-                acceptThread.start();
-
                 assertTrue(mgr.testConnection());
-                acceptThread.join(1000);
             }
         }
 
         @Test
         @DisplayName("Should return false on connection failure")
-        void testConnectionFailure() {
+        void testConnectionFailure() throws Exception {
             ClamAVConnectionManager mgr = new ClamAVConnectionManager(
-                "localhost", 19999, 200, 200, 1, 10, 3, 100
+                "localhost", deadPort(), 200, 200, 1, 10, 3, 100
             );
             assertFalse(mgr.testConnection());
         }
@@ -408,71 +302,41 @@ class ClamAVConnectionManagerTest {
         @Test
         @DisplayName("Manual reset should restore CLOSED state")
         void manualReset() throws Exception {
-            try (ServerSocket server = new ServerSocket(0)) {
-                int port = server.getLocalPort();
-                ClamAVConnectionManager mgr = new ClamAVConnectionManager(
-                    "localhost", port, 500, 500, 1, 10, 2, 5000
-                );
+            ClamAVConnectionManager mgr = new ClamAVConnectionManager(
+                "localhost", deadPort(), 500, 500, 1, 10, 2, 5000
+            );
 
-                server.setReuseAddress(true);
-                server.setSoTimeout(2000);
-                Thread acceptThread = new Thread(() -> {
-                    try {
-                        Socket s1 = server.accept(); s1.close();
-                        Socket s2 = server.accept(); s2.close();
-                    } catch (IOException ignored) {}
-                });
-                acceptThread.setDaemon(true);
-                acceptThread.start();
+            failTimes(mgr, 2);
+            assertEquals(CircuitState.OPEN, mgr.getCircuitState());
 
-                // Open circuit
-                for (int i = 0; i < 2; i++) {
-                    try { mgr.getConnection(); } catch (IOException expected) {}
-                }
-                assertEquals(CircuitState.OPEN, mgr.getCircuitState());
-
-                // Manual reset
-                mgr.resetCircuitBreaker();
-                assertEquals(CircuitState.CLOSED, mgr.getCircuitState());
-                assertEquals(0, mgr.getFailureCount());
-                acceptThread.join(1000);
-            }
+            mgr.resetCircuitBreaker();
+            assertEquals(CircuitState.CLOSED, mgr.getCircuitState());
+            assertEquals(0, mgr.getFailureCount());
         }
 
         @Test
         @DisplayName("Stats should track all metrics correctly")
         void statsTracking() throws Exception {
-            try (ServerSocket server = new ServerSocket(0)) {
-                int port = server.getLocalPort();
-                ClamAVConnectionManager mgr = new ClamAVConnectionManager(
-                    "localhost", port, 500, 500, 2, 10, 3, 100
-                );
+            int port = deadPort();
+            ClamAVConnectionManager mgr = new ClamAVConnectionManager(
+                "localhost", port, 500, 500, 2, 10, 3, 100
+            );
 
-                server.setReuseAddress(true);
-                server.setSoTimeout(2000);
-                Thread acceptThread = new Thread(() -> {
-                    try {
-                        // One failure, one success
-                        Socket s1 = server.accept(); s1.close();
-                        Socket s2 = server.accept();
-                        s2.getOutputStream().write("OK".getBytes());
-                        s2.close();
-                    } catch (IOException ignored) {}
-                });
-                acceptThread.setDaemon(true);
-                acceptThread.start();
-
-                try { mgr.getConnection(); } catch (IOException expected) {}
-                try (Socket socket = mgr.getConnection()) { assertNotNull(socket); }
-
-                ConnectionStats stats = mgr.getStats();
-                assertEquals(2, stats.totalAttempts);
-                assertEquals(1, stats.successful);
-                assertEquals(1, stats.failed);
-                assertEquals(CircuitState.CLOSED, stats.circuitState);
-                assertTrue(stats.getSuccessRate() > 0);
-                acceptThread.join(1000);
+            // One failed call, then one successful call. totalAttempts counts calls
+            // to getConnection(), not the retries inside a single call.
+            failTimes(mgr, 1);
+            try (ServerSocket server = bringUp(port, 1, null)) {
+                try (Socket socket = mgr.getConnection()) {
+                    assertNotNull(socket);
+                }
             }
+
+            ConnectionStats stats = mgr.getStats();
+            assertEquals(2, stats.totalAttempts);
+            assertEquals(1, stats.successful);
+            assertEquals(1, stats.failed);
+            assertEquals(CircuitState.CLOSED, stats.circuitState);
+            assertTrue(stats.getSuccessRate() > 0);
         }
     }
 }

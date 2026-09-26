@@ -4,7 +4,7 @@
 ## Technical Requirements
 
 ### Java Development
-- **Java JDK 11 or higher** (OpenJDK 11+ recommended)
+- **Java JDK 17 or higher** (OpenJDK 17+ recommended)
 - Verify installation:
   ```bash
   java -version
@@ -55,7 +55,7 @@ Choose one of the following:
   - YAML
 
 ### AEM Environment
-- **Option 1**: AEM as a Cloud Service SDK (2024.11+)
+- **Option 1**: AEM as a Cloud Service SDK (2026.9+)
 - **Option 2**: AEM 6.5.x (6.5.17+ recommended)
 
 Download from: [Adobe Software Distribution](https://experience.adobe.com/#/downloads)

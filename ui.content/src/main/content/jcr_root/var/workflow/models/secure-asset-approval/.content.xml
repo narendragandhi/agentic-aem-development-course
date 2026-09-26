@@ -1,0 +1,385 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    GENERATED runtime model - do not hand-edit.
+    Source: /conf/global/settings/workflow/models/secure-asset-approval
+    Regenerate with scripts/generate-runtime-models.py after changing the design model.
+-->
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0"
+          xmlns:cq="http://www.day.com/jcr/cq/1.0"
+          xmlns:jcr="http://www.jcp.org/jcr/1.0"
+          xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="cq:WorkflowModel"
+    sling:resourceType="cq/workflow/components/model"
+    title="Secure Asset Approval Workflow"
+    description="Scans assets for viruses, quarantines threats, and routes clean files through multi-level approval">
+    <metaData jcr:primaryType="nt:unstructured"/>
+    <nodes jcr:primaryType="nt:unstructured">
+        <node0
+            jcr:primaryType="cq:WorkflowNode"
+            type="START"
+            title="Start"
+            description="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node0>
+        <node1
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Antivirus Scan"
+            description="Scan uploaded file for malware and viruses">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.AntivirusScanProcess"
+                PROCESS_AUTO_ADVANCE="true"/>
+        </node1>
+        <node2
+            jcr:primaryType="cq:WorkflowNode"
+            type="OR_SPLIT"
+            title="Scan Result Check"
+            description="Route based on antivirus scan result">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node2>
+        <node3
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Quarantine Infected File"
+            description="Move infected file to quarantine and notify security">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.QuarantineProcess"
+                PROCESS_AUTO_ADVANCE="true"/>
+        </node3>
+        <node4
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Security Team Notification"
+            description="Notify security team of quarantined file">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.NotificationProcess"
+                PROCESS_AUTO_ADVANCE="true"
+                notificationType="security_alert"
+                notificationGroup="security-admins"/>
+        </node4>
+        <node5
+            jcr:primaryType="cq:WorkflowNode"
+            type="DYNAMIC_PARTICIPANT"
+            title="Level 1: Content Review"
+            description="Initial review by content-type specialists">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                DYNAMIC_PARTICIPANT="com.demo.workflow.process.AssetApprovalParticipantChooser"
+                approvalLevel="\{Long}1"/>
+        </node5>
+        <node6
+            jcr:primaryType="cq:WorkflowNode"
+            type="OR_SPLIT"
+            title="Level 1 Decision"
+            description="Branch based on Level 1 reviewer decision">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node6>
+        <node7
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Rejection Notification (L1)"
+            description="Notify uploader of rejection">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.NotificationProcess"
+                PROCESS_AUTO_ADVANCE="true"
+                notificationType="rejection"
+                level="1"/>
+        </node7>
+        <node8
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Request Revision"
+            description="Send revision request to asset owner">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.NotificationProcess"
+                PROCESS_AUTO_ADVANCE="true"
+                notificationType="revision_required"/>
+        </node8>
+        <node9
+            jcr:primaryType="cq:WorkflowNode"
+            type="DYNAMIC_PARTICIPANT"
+            title="Level 2: Manager Review"
+            description="Manager/supervisor approval">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                DYNAMIC_PARTICIPANT="com.demo.workflow.process.AssetApprovalParticipantChooser"
+                approvalLevel="\{Long}2"/>
+        </node9>
+        <node10
+            jcr:primaryType="cq:WorkflowNode"
+            type="OR_SPLIT"
+            title="Level 2 Decision"
+            description="Branch based on manager decision">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node10>
+        <node11
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Rejection Notification (L2)"
+            description="Notify uploader of manager rejection">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.NotificationProcess"
+                PROCESS_AUTO_ADVANCE="true"
+                notificationType="rejection"
+                level="2"/>
+        </node11>
+        <node12
+            jcr:primaryType="cq:WorkflowNode"
+            type="DYNAMIC_PARTICIPANT"
+            title="Level 3: Director Review"
+            description="Final approval by director">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                DYNAMIC_PARTICIPANT="com.demo.workflow.process.AssetApprovalParticipantChooser"
+                approvalLevel="\{Long}3"/>
+        </node12>
+        <node13
+            jcr:primaryType="cq:WorkflowNode"
+            type="OR_SPLIT"
+            title="Level 3 Decision"
+            description="Final approval decision">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node13>
+        <node14
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Rejection Notification (L3)"
+            description="Notify uploader of director rejection">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.NotificationProcess"
+                PROCESS_AUTO_ADVANCE="true"
+                notificationType="rejection"
+                level="3"/>
+        </node14>
+        <node15
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Publish Asset"
+            description="Replicate approved asset to publish instance">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.ReplicationProcess"
+                PROCESS_AUTO_ADVANCE="true"
+                replicationAction="activate"/>
+        </node15>
+        <node16
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Approval Success Notification"
+            description="Notify stakeholders of successful approval">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.NotificationProcess"
+                PROCESS_AUTO_ADVANCE="true"
+                notificationType="approval_success"/>
+        </node16>
+        <node17
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Create Audit Record"
+            description="Create audit trail of approval process">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.AuditLogProcess"
+                PROCESS_AUTO_ADVANCE="true"/>
+        </node17>
+        <node18
+            jcr:primaryType="cq:WorkflowNode"
+            type="END"
+            title="Complete"
+            description="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node18>
+        <node19
+            jcr:primaryType="cq:WorkflowNode"
+            type="END"
+            title="Rejected"
+            description="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node19>
+        <node20
+            jcr:primaryType="cq:WorkflowNode"
+            type="END"
+            title="Quarantined"
+            description="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node20>
+    </nodes>
+    <transitions jcr:primaryType="nt:unstructured">
+        <node0_x0023_node1
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node0"
+            to="node1"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node0_x0023_node1>
+        <node1_x0023_node2
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node1"
+            to="node2"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node1_x0023_node2>
+        <node2_x0023_node5
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node2"
+            to="node5"
+            rule="function check() { return workflowData.getMetaDataMap().get('av.scanStatus', '') == 'CLEAN'; }">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node2_x0023_node5>
+        <node2_x0023_node3
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node2"
+            to="node3"
+            rule="function check() { var status = workflowData.getMetaDataMap().get('av.scanStatus', ''); return status == 'INFECTED' || status == 'ERROR'; }">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node2_x0023_node3>
+        <node3_x0023_node4
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node3"
+            to="node4"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node3_x0023_node4>
+        <node4_x0023_node20
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node4"
+            to="node20"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node4_x0023_node20>
+        <node5_x0023_node6
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node5"
+            to="node6"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node5_x0023_node6>
+        <node6_x0023_node9
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node6"
+            to="node9"
+            rule="function check() { return workflowData.getMetaDataMap().get('level1Decision', '') == 'approved'; }">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node6_x0023_node9>
+        <node6_x0023_node7
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node6"
+            to="node7"
+            rule="function check() { return workflowData.getMetaDataMap().get('level1Decision', '') == 'rejected'; }">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node6_x0023_node7>
+        <node6_x0023_node8
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node6"
+            to="node8"
+            rule="function check() { return workflowData.getMetaDataMap().get('level1Decision', '') == 'revise'; }">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node6_x0023_node8>
+        <node7_x0023_node19
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node7"
+            to="node19"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node7_x0023_node19>
+        <node8_x0023_node19
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node8"
+            to="node19"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node8_x0023_node19>
+        <node9_x0023_node10
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node9"
+            to="node10"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node9_x0023_node10>
+        <node10_x0023_node15
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node10"
+            to="node15"
+            rule="function check() { return workflowData.getMetaDataMap().get('level2Decision', '') == 'approved'; }">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node10_x0023_node15>
+        <node10_x0023_node11
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node10"
+            to="node11"
+            rule="function check() { return workflowData.getMetaDataMap().get('level2Decision', '') == 'rejected'; }">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node10_x0023_node11>
+        <node10_x0023_node12
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node10"
+            to="node12"
+            rule="function check() { return workflowData.getMetaDataMap().get('level2Decision', '') == 'escalate'; }">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node10_x0023_node12>
+        <node11_x0023_node19
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node11"
+            to="node19"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node11_x0023_node19>
+        <node12_x0023_node13
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node12"
+            to="node13"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node12_x0023_node13>
+        <node13_x0023_node15
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node13"
+            to="node15"
+            rule="function check() { return workflowData.getMetaDataMap().get('level3Decision', '') == 'approved'; }">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node13_x0023_node15>
+        <node13_x0023_node14
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node13"
+            to="node14"
+            rule="function check() { return workflowData.getMetaDataMap().get('level3Decision', '') == 'rejected'; }">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node13_x0023_node14>
+        <node14_x0023_node19
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node14"
+            to="node19"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node14_x0023_node19>
+        <node15_x0023_node16
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node15"
+            to="node16"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node15_x0023_node16>
+        <node16_x0023_node17
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node16"
+            to="node17"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node16_x0023_node17>
+        <node17_x0023_node18
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node17"
+            to="node18"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node17_x0023_node18>
+    </transitions>
+</jcr:root>

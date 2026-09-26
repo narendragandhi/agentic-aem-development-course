@@ -6,15 +6,15 @@
 ## Part 1: Clone the Course Repository
 
 ```bash
-git clone https://github.com/your-org/agentic-aem-course.git
-cd agentic-aem-course
+git clone https://github.com/narendragandhi/agentic-aem-development-course.git
+cd agentic-aem-development-course
 ```
 
 ---
 
 ## Part 2: Java & Maven Setup
 
-### Install OpenJDK 11+
+### Install OpenJDK 17+
 
 **macOS (using Homebrew)**
 ```bash
@@ -91,7 +91,7 @@ docker run --rm -it clamav/clamav:latest clamdscan --version
 4. Configure Java:
    - File > Preferences > Settings
    - Search "java.configuration.runtimes"
-   - Add Java 11 path
+   - Add Java 17 path
 
 ### IntelliJ IDEA
 
@@ -217,7 +217,7 @@ lsof -i :4502
 
 ## Quick Verification Checklist
 
-- [ ] `java -version` shows Java 11+
+- [ ] `java -version` shows Java 17+
 - [ ] `mvn -version` shows Maven 3.8+
 - [ ] `git --version` shows Git 2.30+
 - [ ] `docker --version` shows Docker 20+

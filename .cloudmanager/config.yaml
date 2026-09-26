@@ -6,14 +6,14 @@ version: 1
 
 # Build Environment Configuration
 build:
-  # Java version (11 is standard for AEM Cloud Service)
-  javaVersion: "11"
+  # Java version (17 is the current AEM Cloud Service runtime; 21 is also supported)
+  javaVersion: "17"
 
   # Maven version (3.8+ recommended)
-  mavenVersion: "3.8"
+  mavenVersion: "3.9"
 
   # Node version for frontend builds (if applicable)
-  nodeVersion: "18"
+  nodeVersion: "22"
 
   # Build-time environment variables
   # Sensitive values should use Cloud Manager environment variables

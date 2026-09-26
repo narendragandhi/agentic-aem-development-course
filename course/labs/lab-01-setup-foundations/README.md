@@ -10,7 +10,7 @@ Set up your development environment and create an AI-optimized Product Requireme
 ### 1.1 Prerequisites Checklist
 
 ```bash
-# Verify Java 11+
+# Verify Java 17+
 java -version
 
 # Verify Maven 3.8+
@@ -26,8 +26,8 @@ docker --version
 ### 1.2 Clone the Project
 
 ```bash
-git clone https://github.com/your-org/agentic-aem-course.git
-cd agentic-aem-course
+git clone https://github.com/narendragandhi/agentic-aem-development-course.git
+cd agentic-aem-development-course
 ```
 
 ### 1.3 Build and Verify
@@ -191,8 +191,8 @@ An automated security scanning workflow that:
 
 ## 5. Technical Constraints
 
-- AEM as a Cloud Service (2024.11+)
-- Java 11
+- AEM as a Cloud Service (2026.9+)
+- Java 17
 - OSGi Declarative Services
 - No external dependencies without approval
 

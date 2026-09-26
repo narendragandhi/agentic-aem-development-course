@@ -72,7 +72,7 @@ This is an AEM Cloud Service project using standard archetype structure.
 - dispatcher/: Dispatcher configuration
 
 ## Coding Standards
-- Java 11 compatible
+- Java 17 compatible
 - OSGi Declarative Services
 - Sling Models for components
 - HTL for templates
@@ -441,8 +441,8 @@ After configuration, verify each component:
 
 ### 1. AGENTS.md Loading
 ```bash
-# Claude Code
-claude --print-system-prompt | grep -i "agents"
+# Claude Code (or run /context in an interactive session)
+claude -p "List the project instruction files loaded into your context."
 
 # Cursor - open new chat, check context
 

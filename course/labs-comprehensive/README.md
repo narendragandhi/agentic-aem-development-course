@@ -2,9 +2,10 @@
 
 ## Overview
 
-An in-depth 50-hour course on Agentic Development for AEM using BMAD, BEAD, and GasTown methodologies. This comprehensive version includes additional labs, deeper explanations, and extended exercises.
+An in-depth lab library on Agentic Development for AEM using BMAD, BEAD, and GasTown methodologies. This comprehensive version includes additional labs, deeper explanations, and extended exercises.
 
-> **Note:** For a streamlined 24-hour version, see the [main labs](../labs/README.md).
+> **Note:** For the taught 27.5-hour course, see the [main labs](../labs/README.md).
+> This directory goes wider, not deeper - read the tiering below before picking labs.
 
 ---
 
@@ -12,6 +13,7 @@ An in-depth 50-hour course on Agentic Development for AEM using BMAD, BEAD, and 
 
 | Lab | Title | Duration | Topics |
 |-----|-------|----------|--------|
+| 0 | [AI Tools Setup](lab-00-ai-tools-setup/README.md) | 3 hours | AGENTS.md, Adobe Skills, MCP servers, IDE config |
 | 1 | [Environment Setup](lab-01-environment-setup/README.md) | 2 hours | Prerequisites, installation, verification |
 | 2 | [PRD Creation](lab-02-prd-creation/README.md) | 3 hours | AI-optimized requirements, user stories |
 | 3 | [Architecture](lab-03-architecture/README.md) | 4 hours | BMAD phases, domain models, system design |
@@ -37,27 +39,42 @@ An in-depth 50-hour course on Agentic Development for AEM using BMAD, BEAD, and 
 | 23 | [Dispatcher Config](lab-23-dispatcher-config/README.md) | 4 hours | AI config generation, validation |
 | 24 | [Oak Indexing](lab-24-oak-indexing/README.md) | 4 hours | AI analysis, TDD indexes |
 | 25 | [Snyk Security](lab-25-snyk-security/README.md) | 3 hours | Dependency scanning, AI remediation |
+| 26 | [Sling Models](lab-26-sling-models/README.md) | not timed | Expert level: injection, adaptables, exporters |
+| 27 | [HTL Templates](lab-27-htl-templates/README.md) | not timed | Expert level: use-API, context, template patterns |
+| 28 | [Workflow Process Steps](lab-28-workflow-process/README.md) | not timed | Expert level: process steps, metadata, payloads |
+| 29 | [AEM Context Testing](lab-29-aem-context-testing/README.md) | not timed | Expert level: AemContext, mock repositories |
+| 30 | [Production Dispatcher](lab-30-dispatcher-production/README.md) | not timed | Expert level: caching, security, invalidation |
 
-**Total: ~89 hours**
+**31 labs, 93 hours of stated durations** (the five expert labs are untimed).
+Nobody sits through that end to end - see
+[Which labs to actually run](#which-labs-to-actually-run) below.
 
 ---
 
-## When to Use This Version
+## Which Labs to Actually Run
 
-Choose the comprehensive course if you:
-- Are new to AEM development
-- Want detailed step-by-step explanations
-- Need extended practice exercises
-- Prefer a slower, thorough pace
-- Want coverage of edge cases and advanced topics
+This directory is a reference library, not a syllabus. Treat it in three tiers:
+
+**Core track (Labs 0, 1, 3, 4, 7, 9, 29 - about 24 hours).** The spine: set up the
+agentic tooling, get the case study building, then work it with TDD and real AEM
+mocks. Every lab in this track runs against the code in this repository, and the
+suite it teaches is the one CI runs on every push.
+
+**Methodology track (Labs 2, 5, 6, 13).** PRD, BEAD and GasTown. Worth running if
+you are adopting the process, skippable if you only want the AEM and AI tooling.
+
+**Reference track (everything else).** Self-contained treatments of specific AEM
+topics - Dispatcher, Oak indexing, GraphQL, SonarQube, Snyk, visual regression -
+written to be read when you hit that problem, not worked through in order. They are
+not wired into the case study and are not covered by CI.
 
 ---
 
 ## Comparison with Main Course
 
-| Aspect | Main (24h) | Comprehensive (86h) |
+| Aspect | Main (27.5h) | Comprehensive (93h+, 31 labs) |
 |--------|------------|---------------------|
-| Labs | 8 | 24 |
+| Labs | 9 | 31 |
 | Agentic AI | Partial | Full (All labs) |
 | TDD | Yes | Yes (All labs) |
 | BMAD | Yes | Yes |
@@ -70,7 +87,7 @@ Choose the comprehensive course if you:
 
 ## Prerequisites
 
-- Java 11+
+- Java 17+
 - Maven 3.8+
 - Git
 - Docker (for ClamAV integration)
@@ -82,8 +99,8 @@ Choose the comprehensive course if you:
 
 ```bash
 # Clone repository
-git clone https://github.com/your-org/agentic-aem-course.git
-cd agentic-aem-course
+git clone https://github.com/narendragandhi/agentic-aem-development-course.git
+cd agentic-aem-development-course
 
 # Build and verify
 mvn clean install

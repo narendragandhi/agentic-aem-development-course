@@ -41,7 +41,7 @@ project:
 # Mayor AI Configuration (Orchestrator)
 # ============================================
 mayor:
-  model: claude-3-opus
+  model: claude-opus-5
   role: orchestrator
   description: |
     Coordinates all specialized agents, assigns tasks,
@@ -65,7 +65,7 @@ mayor:
 # ============================================
 agents:
   aem-coder:
-    model: claude-3-opus
+    model: claude-opus-5
     role: developer
     description: |
       Expert AEM Java developer specializing in OSGi services,
@@ -97,7 +97,7 @@ agents:
     max_tokens: 100000
 
   aem-tester:
-    model: claude-3-sonnet
+    model: claude-sonnet-5
     role: tester
     description: |
       Creates and executes unit tests, integration tests,
@@ -124,7 +124,7 @@ agents:
     max_tokens: 50000
 
   aem-reviewer:
-    model: claude-3-opus
+    model: claude-opus-5
     role: reviewer
     description: |
       Reviews code for quality, security, AEM best practices,
@@ -148,7 +148,7 @@ agents:
     max_tokens: 50000
 
   aem-docs:
-    model: claude-3-haiku
+    model: claude-haiku-4-5-20251001
     role: documentation
     description: |
       Generates JavaDoc, README updates, and technical documentation.

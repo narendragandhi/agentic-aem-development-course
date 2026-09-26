@@ -221,9 +221,12 @@ After generating AGENTS.md, verify it's being loaded:
 
 ### Claude Code
 ```bash
-# Start a new session and check
-claude --print-system-prompt | grep -A5 "AGENTS.md"
+# Ask the running session what project instructions it loaded
+claude -p "List the project instruction files loaded into your context."
 ```
+
+In an interactive session, `/context` shows the loaded context (including
+AGENTS.md / CLAUDE.md) and `/memory` opens the memory files themselves.
 
 ### Cursor
 Open a new chat - AGENTS.md context should appear in the system prompt.

@@ -46,6 +46,7 @@ class WorkflowDelegationProcessTest {
 
     private WorkflowDelegationProcess process;
     private MetaDataMap workflowMetaData;
+    private MetaDataMap delegateMetaData;
     private MetaDataMap processArgs;
 
     @BeforeEach
@@ -53,6 +54,7 @@ class WorkflowDelegationProcessTest {
         process = new WorkflowDelegationProcess();
 
         workflowMetaData = new SimpleMetaDataMap();
+        delegateMetaData = new SimpleMetaDataMap();
         processArgs = new SimpleMetaDataMap();
 
         lenient().when(workItem.getWorkflowData()).thenReturn(workflowData);
@@ -64,6 +66,7 @@ class WorkflowDelegationProcessTest {
         lenient().when(workflow.getWorkflowModel()).thenReturn(workflowModel);
         lenient().when(workflowModel.getId()).thenReturn("/etc/workflow/models/current-model");
         lenient().when(workflowSession.newWorkflowData(anyString(), anyString())).thenReturn(delegateWorkflowData);
+        lenient().when(delegateWorkflowData.getMetaDataMap()).thenReturn(delegateMetaData);
     }
 
     @Test
@@ -122,16 +125,14 @@ class WorkflowDelegationProcessTest {
         processArgs.put("copyMetadata", true);
         workflowMetaData.put("existingKey", "existingValue");
 
-        MetaDataMap delegateMetadata = new SimpleMetaDataMap();
-        lenient().when(delegateWorkflowData.getMetaDataMap()).thenReturn(delegateMetadata);
         lenient().when(workflowSession.getModel("/etc/workflow/models/approval-model")).thenReturn(workflowModel);
         lenient().when(workflowSession.startWorkflow(any(), any())).thenReturn(delegateWorkflow);
         lenient().when(delegateWorkflow.getId()).thenReturn("delegate-wf-456");
 
         process.execute(workItem, workflowSession, processArgs);
 
-        assertEquals("existingValue", delegateMetadata.get("existingKey", String.class));
-        assertEquals("admin", delegateMetadata.get("originalInitiator", String.class));
+        assertEquals("existingValue", delegateMetaData.get("existingKey", String.class));
+        assertEquals("admin", delegateMetaData.get("originalInitiator", String.class));
     }
 
     @Test

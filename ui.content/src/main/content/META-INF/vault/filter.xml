@@ -1,5 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <workspaceFilter version="1.0">
     <filter root="/content/demo-workflow"/>
-    <filter root="/conf/global/settings/workflow" mode="merge"/>
+
+    <!-- Scope each model and launcher to its own root instead of filtering
+         /conf/global/settings/workflow with mode="merge". Merge only adds what is
+         missing under a path AEM already ships, so the <flow> graph under each
+         model never installed and the models deployed as empty shells. Per-model
+         roots replace our own nodes without touching Adobe's. -->
+    <filter root="/conf/global/settings/workflow/models/secure-asset-approval"/>
+    <filter root="/conf/global/settings/workflow/models/multi-level-approval"/>
+    <filter root="/conf/global/settings/workflow/models/content-approval"/>
+    <filter root="/conf/global/settings/workflow/models/asset-processing"/>
+
+    <filter root="/conf/global/settings/workflow/launcher/config/secure-asset-upload"/>
+    <filter root="/conf/global/settings/workflow/launcher/config/asset-upload-processing"/>
+    <filter root="/conf/global/settings/workflow/launcher/config/experience-fragment-approval"/>
+    <filter root="/conf/global/settings/workflow/launcher/config/content-page-approval"/>
+    <!-- Runtime models. AEM only starts workflows from /var/workflow/models; the
+         /conf copy above is the design-time source the editor shows. These are
+         generated from it by scripts/generate-runtime-models.py. -->
+    <filter root="/var/workflow/models/secure-asset-approval"/>
+    <filter root="/var/workflow/models/multi-level-approval"/>
+    <filter root="/var/workflow/models/content-approval"/>
+    <filter root="/var/workflow/models/asset-processing"/>
 </workspaceFilter>

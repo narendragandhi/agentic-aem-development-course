@@ -33,7 +33,15 @@
 Bundle-Category: demo-workflow
 Bundle-SymbolicName: com.demo.workflow.core
 Bundle-Description: Custom workflow processes for AEM as a Cloud Service
-Import-Package: javax.annotation;version=0.0.0,*
+# Gson is compiled against whatever aem-sdk-api exports, but the AEM runtime you
+# deploy to may ship an older one (SDK 2026.9 exports 2.14, a 2026.3 instance 2.13).
+# Widen the range by hand so the bundle resolves on any of them - the code only uses
+# Gson/JsonObject/JsonArray/TypeToken, all stable since 2.8.
+Import-Package: javax.annotation;version=0.0.0,\
+ com.google.gson;version="[2.8,3)",\
+ com.google.gson.reflect;version="[2.8,3)",\
+ org.slf4j;version="[1.7,3)",\
+ *
 Export-Package: com.demo.workflow.services,com.demo.workflow.models
 Sling-Model-Packages: com.demo.workflow.models
 -noextraheaders: true
@@ -101,7 +109,11 @@ Sling-Model-Packages: com.demo.workflow.models
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
-            <version>2.10.1</version>
+            <!-- Must match the version exported by aem-sdk-api (2.14.0). Compiling
+                 against a different Gson makes bnd generate an Import-Package range the
+                 AEM runtime cannot satisfy, and breaks tests with NoSuchMethodError.
+                 Re-check this whenever aem.sdk.api is bumped. -->
+            <version>2.14.0</version>
             <scope>provided</scope>
         </dependency>
 

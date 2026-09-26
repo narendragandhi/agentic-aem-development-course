@@ -30,17 +30,17 @@
         <!-- Credentials: set via ~/.m2/settings.xml or environment variables -->
 
         <!-- AEM as a Cloud Service SDK -->
-        <aem.sdk.api>2024.11.18598.20241113T125352Z-241000</aem.sdk.api>
+        <aem.sdk.api>2026.9.28187.20260911T134704Z-260800</aem.sdk.api>
 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <maven.compiler.source>11</maven.compiler.source>
-        <maven.compiler.target>11</maven.compiler.target>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
 
         <!-- Plugin versions -->
         <bnd.version>6.4.0</bnd.version>
         <filevault.plugin.version>1.3.6</filevault.plugin.version>
-        <aem.analyser.version>1.6.6</aem.analyser.version>
+        <aem.analyser.version>1.7.6</aem.analyser.version>
         <sling.models.impl.version>1.5.4</sling.models.impl.version>
     </properties>
 

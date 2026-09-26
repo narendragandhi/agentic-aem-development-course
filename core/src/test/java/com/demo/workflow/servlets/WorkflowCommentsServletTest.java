@@ -123,6 +123,16 @@ class WorkflowCommentsServletTest {
     @DisplayName("POST Tests")
     class PostTests {
 
+        /**
+         * doPost() routes on the suffix: no suffix means "create a comment".
+         * Without this stub the servlet NPEs before any of the assertions below.
+         */
+        @BeforeEach
+        void stubPathInfo() {
+            when(request.getRequestPathInfo())
+                .thenReturn(mock(org.apache.sling.api.request.RequestPathInfo.class));
+        }
+
         @Test
         @DisplayName("Should create a comment successfully")
         void doPostCreateComment() throws ServletException, IOException {

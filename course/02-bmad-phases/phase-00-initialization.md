@@ -148,8 +148,8 @@ volumes:
 
 ```bash
 # Clone the starter repository
-git clone https://github.com/your-org/aem-workflow-demo.git
-cd aem-workflow-demo
+git clone https://github.com/narendragandhi/agentic-aem-development-course.git
+cd agentic-aem-development-course
 
 # Create your feature branch
 git checkout -b feature/secure-asset-workflow

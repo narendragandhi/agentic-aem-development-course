@@ -7,7 +7,7 @@
 id: aem-coder-agent
 name: AEM Component Coder
 version: 1.0.0
-model: claude-3-opus
+model: claude-opus-5
 specialization: AEM Java Development
 ```
 

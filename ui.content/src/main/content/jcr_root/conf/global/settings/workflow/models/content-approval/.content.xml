@@ -5,14 +5,12 @@
           xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
     jcr:primaryType="cq:Page">
     <jcr:content
-        cq:designPath="/libs/settings/wcm/designs/default"
         cq:template="/libs/cq/workflow/templates/model"
-        jcr:primaryType="cq:WorkflowModel"
+        jcr:primaryType="cq:PageContent"
         jcr:title="Content Approval Workflow"
+        jcr:description="Multi-stage content approval workflow with review and publish steps"
         sling:resourceType="cq/workflow/components/pages/model"
-        description="Multi-stage content approval workflow with review and publish steps"
-        tags="[workflow:dam,workflow:wcm]"
-        title="Content Approval Workflow">
+        cq:tags="[workflow:dam,workflow:wcm]">
         <flow jcr:primaryType="nt:unstructured">
             <node0
                 jcr:primaryType="nt:unstructured"

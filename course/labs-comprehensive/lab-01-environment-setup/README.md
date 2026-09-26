@@ -93,7 +93,7 @@ claude config set api_key YOUR_API_KEY
 - Sign in and configure
 
 #### Checkpoint 1.1
-- [ ] Java 11+ installed
+- [ ] Java 17+ installed
 - [ ] Maven 3.8+ installed
 - [ ] Docker Desktop running
 - [ ] AI assistant configured
@@ -113,7 +113,7 @@ cd ~/aem-sdk
 # https://experience.adobe.com/#/downloads/content/software-distribution/en/aemcloud.html
 
 # After download, you should have:
-# - aem-sdk-quickstart-2024.11.xxxxx.jar
+# - aem-sdk-quickstart-2026.9.xxxxx.jar
 # - license.properties (your Adobe license)
 ```
 
@@ -255,8 +255,8 @@ docker exec clamav-daemon clamdscan /tmp/eicar.txt 2>/dev/null || echo "Note: Fi
 ```bash
 # Clone the course repository
 cd ~
-git clone https://github.com/your-org/aem-workflow-demo.git
-cd aem-workflow-demo
+git clone https://github.com/narendragandhi/agentic-aem-development-course.git
+cd agentic-aem-development-course
 
 # Or if already cloned, update
 git pull origin main
@@ -388,7 +388,7 @@ echo "=== Verification Complete ==="
 
 ## Lab Completion Checklist
 
-- [ ] Java 11+ installed and verified
+- [ ] Java 17+ installed and verified
 - [ ] Maven 3.8+ installed and verified
 - [ ] Docker Desktop running
 - [ ] AEM Cloud SDK running on port 4502

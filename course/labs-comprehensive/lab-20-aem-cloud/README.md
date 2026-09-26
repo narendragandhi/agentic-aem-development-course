@@ -38,7 +38,7 @@ Update `pom.xml`:
 
 ```xml
 <properties>
-    <aem.cloud.sdk.version>2024.11.0</aem.cloud.sdk.version>
+    <aem.cloud.sdk.version>2026.9.28187.20260911T134704Z-260800</aem.cloud.sdk.version>
     <aem.version>6.5.21</aem.version>
 </properties>
 

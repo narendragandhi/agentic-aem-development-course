@@ -51,14 +51,12 @@
           xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
     jcr:primaryType="cq:Page">
     <jcr:content
-        cq:designPath="/libs/settings/wcm/designs/default"
         cq:template="/libs/cq/workflow/templates/model"
-        jcr:primaryType="cq:WorkflowModel"
+        jcr:primaryType="cq:PageContent"
         jcr:title="Secure Asset Approval Workflow"
+        jcr:description="Scans assets for viruses, quarantines threats, and routes clean files through multi-level approval"
         sling:resourceType="cq/workflow/components/pages/model"
-        description="Scans assets for viruses, quarantines threats, and routes clean files through multi-level approval"
-        tags="[workflow:dam,workflow:security,workflow:approval]"
-        title="Secure Asset Approval Workflow">
+        cq:tags="[workflow:dam,workflow:security,workflow:approval]">
         <flow jcr:primaryType="nt:unstructured">
             <!-- START NODE -->
             <node0

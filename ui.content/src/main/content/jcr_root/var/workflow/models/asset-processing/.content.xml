@@ -1,0 +1,260 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+    GENERATED runtime model - do not hand-edit.
+    Source: /conf/global/settings/workflow/models/asset-processing
+    Regenerate with scripts/generate-runtime-models.py after changing the design model.
+-->
+<jcr:root xmlns:sling="http://sling.apache.org/jcr/sling/1.0"
+          xmlns:cq="http://www.day.com/jcr/cq/1.0"
+          xmlns:jcr="http://www.jcp.org/jcr/1.0"
+          xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
+    jcr:primaryType="cq:WorkflowModel"
+    sling:resourceType="cq/workflow/components/model"
+    title="Asset Processing Workflow"
+    description="Comprehensive asset processing with parallel metadata extraction, rendition generation, and watermarking">
+    <metaData jcr:primaryType="nt:unstructured"/>
+    <nodes jcr:primaryType="nt:unstructured">
+        <node0
+            jcr:primaryType="cq:WorkflowNode"
+            type="START"
+            title="Start"
+            description="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node0>
+        <node1
+            jcr:primaryType="cq:WorkflowNode"
+            type="AND_SPLIT"
+            title="Parallel Processing Start"
+            description="Execute metadata extraction, rendition generation, and watermarking in parallel">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node1>
+        <node2
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Extract Metadata"
+            description="Extract and process metadata from asset">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.MetadataEnrichmentProcess"
+                PROCESS_AUTO_ADVANCE="true"/>
+        </node2>
+        <node3
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Generate Renditions"
+            description="Generate required renditions for the asset">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.day.cq.dam.core.process.CreateThumbnailProcess"
+                PROCESS_AUTO_ADVANCE="true"
+                CONFIGS="\[140:100:false,48:48:false,319:319:false]"/>
+        </node3>
+        <node4
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Apply Watermark"
+            description="Apply watermark to renditions for brand protection">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.WatermarkProcess"
+                PROCESS_AUTO_ADVANCE="true"
+                watermarkPath="/content/dam/demo-workflow/watermarks/company-logo.png"/>
+        </node4>
+        <node5
+            jcr:primaryType="cq:WorkflowNode"
+            type="AND_JOIN"
+            title="Parallel Processing Complete"
+            description="Wait for all parallel processing to complete">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node5>
+        <node6
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Smart Tag Analysis"
+            description="Apply AI-powered smart tagging to asset">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.day.cq.dam.similaritysearch.internal.workflow.process.AutoTagAssetProcess"
+                PROCESS_AUTO_ADVANCE="true"/>
+        </node6>
+        <node7
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Sync Tags to XMP"
+            description="Synchronize smart tags to XMP metadata">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.SyncTagsToXmpProcess"
+                PROCESS_AUTO_ADVANCE="true"/>
+        </node7>
+        <node8
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Set Image Orientation"
+            description="Automatically set image orientation tags based on aspect ratio">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.SetImageOrientationProcess"
+                PROCESS_AUTO_ADVANCE="true"/>
+        </node8>
+        <node9
+            jcr:primaryType="cq:WorkflowNode"
+            type="OR_SPLIT"
+            title="Brand Portal Sync Check"
+            description="Check if asset should be synced to Brand Portal">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node9>
+        <node10
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Sync to Brand Portal"
+            description="Synchronize approved asset to Brand Portal">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.BrandPortalSyncProcess"
+                PROCESS_AUTO_ADVANCE="true"/>
+        </node10>
+        <node11
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Notify Asset Owners"
+            description="Send notification to asset owners about processing completion">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.NotificationProcess"
+                PROCESS_AUTO_ADVANCE="true"
+                notificationType="asset_processed"/>
+        </node11>
+        <node12
+            jcr:primaryType="cq:WorkflowNode"
+            type="PROCESS"
+            title="Update Replication Status"
+            description="Update replication status metadata">
+            <metaData
+                jcr:primaryType="nt:unstructured"
+                PROCESS="com.demo.workflow.process.SetReplicationStatusProcess"
+                PROCESS_AUTO_ADVANCE="true"/>
+        </node12>
+        <node13
+            jcr:primaryType="cq:WorkflowNode"
+            type="END"
+            title="End"
+            description="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node13>
+    </nodes>
+    <transitions jcr:primaryType="nt:unstructured">
+        <node0_x0023_node1
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node0"
+            to="node1"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node0_x0023_node1>
+        <node1_x0023_node2
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node1"
+            to="node2"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node1_x0023_node2>
+        <node1_x0023_node3
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node1"
+            to="node3"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node1_x0023_node3>
+        <node1_x0023_node4
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node1"
+            to="node4"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node1_x0023_node4>
+        <node2_x0023_node5
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node2"
+            to="node5"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node2_x0023_node5>
+        <node3_x0023_node5
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node3"
+            to="node5"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node3_x0023_node5>
+        <node4_x0023_node5
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node4"
+            to="node5"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node4_x0023_node5>
+        <node5_x0023_node6
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node5"
+            to="node6"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node5_x0023_node6>
+        <node6_x0023_node7
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node6"
+            to="node7"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node6_x0023_node7>
+        <node7_x0023_node8
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node7"
+            to="node8"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node7_x0023_node8>
+        <node8_x0023_node9
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node8"
+            to="node9"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node8_x0023_node9>
+        <node9_x0023_node10
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node9"
+            to="node10"
+            rule="function check() { var path = workflowData.getPayload().toString(); return path.indexOf('/approved/') &gt; -1; }">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node9_x0023_node10>
+        <node9_x0023_node11
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node9"
+            to="node11"
+            rule="function check() { return true; }">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node9_x0023_node11>
+        <node10_x0023_node11
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node10"
+            to="node11"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node10_x0023_node11>
+        <node11_x0023_node12
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node11"
+            to="node12"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node11_x0023_node12>
+        <node12_x0023_node13
+            jcr:primaryType="cq:WorkflowTransition"
+            from="node12"
+            to="node13"
+            rule="">
+            <metaData jcr:primaryType="nt:unstructured"/>
+        </node12_x0023_node13>
+    </transitions>
+</jcr:root>

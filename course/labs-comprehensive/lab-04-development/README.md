@@ -34,7 +34,7 @@ I'm building an antivirus scanning service for AEM.
 
 Project context:
 - AEM Cloud Service project
-- Java 11
+- Java 17
 - OSGi Declarative Services
 - The service will integrate with ClamAV for virus scanning
 

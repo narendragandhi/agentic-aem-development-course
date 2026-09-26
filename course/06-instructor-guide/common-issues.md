@@ -23,7 +23,7 @@ export JAVA_HOME=$(/usr/libexec/java_home -v 11)
 mvn -version
 ```
 
-**Prevention:** Verify Java 11+ before course starts
+**Prevention:** Verify Java 17+ before course starts
 
 ---
 

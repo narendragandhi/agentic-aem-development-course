@@ -95,13 +95,13 @@ By the end of this course, participants will be able to:
 ## Prerequisites
 
 ### Technical Requirements
-- Java 11+ development experience
+- Java 17+ development experience
 - Familiarity with AEM concepts (Sling, OSGi, JCR)
 - Basic understanding of workflows and DAM
 - Git version control knowledge
 
 ### Environment Setup
-- AEM Cloud Service SDK (2024.11+) or AEM 6.5.x
+- AEM Cloud Service SDK (2026.9+) or AEM 6.5.x
 - Maven 3.8+
 - Docker Desktop (for ClamAV integration)
 - IDE with AEM support (VS Code + AEM extension, IntelliJ)

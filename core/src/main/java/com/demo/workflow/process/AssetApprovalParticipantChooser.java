@@ -6,8 +6,10 @@ import com.adobe.granite.workflow.exec.ParticipantStepChooser;
 import com.adobe.granite.workflow.exec.WorkItem;
 import com.adobe.granite.workflow.metadata.MetaDataMap;
 import com.day.cq.dam.api.Asset;
+import org.apache.sling.api.resource.LoginException;
 import org.apache.sling.api.resource.Resource;
 import org.apache.sling.api.resource.ResourceResolver;
+import org.apache.sling.api.resource.ResourceResolverFactory;
 import org.apache.sling.api.resource.ValueMap;
 import org.osgi.service.component.annotations.*;
 import org.osgi.service.metatype.annotations.AttributeDefinition;
@@ -16,6 +18,7 @@ import org.osgi.service.metatype.annotations.ObjectClassDefinition;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -64,6 +67,15 @@ import java.util.Map;
 public class AssetApprovalParticipantChooser implements ParticipantStepChooser {
 
     private static final Logger LOG = LoggerFactory.getLogger(AssetApprovalParticipantChooser.class);
+
+    /**
+     * Subservice declared in ServiceUserMapperImpl.amended-demo-workflow; it maps to the
+     * content-reader-service system user, which repoinit grants jcr:read on /content/dam.
+     * The workflow session's own resolver runs as workflow-process-service, which has no
+     * grant there, so every asset lookup came back null and every asset was routed to the
+     * default group regardless of its type.
+     */
+    private static final String SUBSERVICE = "workflow-service";
 
     @ObjectClassDefinition(
         name = "Asset Approval Participant Chooser Configuration",
@@ -131,6 +143,9 @@ public class AssetApprovalParticipantChooser implements ParticipantStepChooser {
     // MIME type to reviewer group mapping
     private Map<String, String> mimeTypeToGroup;
 
+    @Reference
+    private ResourceResolverFactory resourceResolverFactory;
+
     @Activate
     @Modified
     protected void activate(Config config) {
@@ -186,26 +201,29 @@ public class AssetApprovalParticipantChooser implements ParticipantStepChooser {
             approvalLevel = workflowMeta.get(levelKey, 1);
         }
 
-        ResourceResolver resolver = workflowSession.adaptTo(ResourceResolver.class);
-        if (resolver == null) {
-            LOG.warn("Unable to get ResourceResolver, returning default group");
+        String participant;
+        try (ResourceResolver resolver = resourceResolverFactory.getServiceResourceResolver(
+                Collections.singletonMap(ResourceResolverFactory.SUBSERVICE, (Object) SUBSERVICE))) {
+
+            Resource assetResource = resolver.getResource(payloadPath);
+            if (assetResource == null) {
+                LOG.warn("Asset not found: {}, returning default group", payloadPath);
+                return config.defaultReviewers();
+            }
+
+            Asset asset = assetResource.adaptTo(Asset.class);
+            if (asset == null) {
+                LOG.warn("Resource is not an asset: {}, returning default group", payloadPath);
+                return config.defaultReviewers();
+            }
+
+            // Determine approver based on level and asset properties
+            participant = determineParticipant(asset, approvalLevel, payloadPath);
+
+        } catch (LoginException e) {
+            LOG.warn("Unable to open the {} service resolver, returning default group", SUBSERVICE, e);
             return config.defaultReviewers();
         }
-
-        Resource assetResource = resolver.getResource(payloadPath);
-        if (assetResource == null) {
-            LOG.warn("Asset not found: {}, returning default group", payloadPath);
-            return config.defaultReviewers();
-        }
-
-        Asset asset = assetResource.adaptTo(Asset.class);
-        if (asset == null) {
-            LOG.warn("Resource is not an asset: {}", payloadPath);
-            return config.defaultReviewers();
-        }
-
-        // Determine approver based on level and asset properties
-        String participant = determineParticipant(asset, approvalLevel, payloadPath);
 
         LOG.info("Selected participant '{}' for asset {} at approval level {}",
             participant, payloadPath, approvalLevel);

@@ -96,7 +96,7 @@ After completing this course, you will be able to:
 ## Prerequisites
 
 ### Must Have
-- Java 11+ knowledge
+- Java 17+ knowledge
 - Basic understanding of AEM concepts
 - Computer with 16GB RAM (for AEM)
 
@@ -120,7 +120,7 @@ After completing this course, you will be able to:
 
 ## Technical Requirements
 
-- Java 11+
+- Java 17+
 - Maven 3.8+
 - Docker Desktop
 - IDE (VS Code recommended)

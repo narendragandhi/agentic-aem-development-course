@@ -1,0 +1,20 @@
+{
+    "_comment": "The approval steps route work to these groups. Without them a DYNAMIC_PARTICIPANT step fails at runtime with 'No Authorizable with ID null' and the workflow stalls on its first review step. repoinit creates them on every environment, including AEM as a Cloud Service where principals cannot ship as content.",
+    "scripts": [
+        "create service user content-reader-service with path system/demo-workflow",
+        "create service user content-writer-service with path system/demo-workflow",
+        "set ACL for content-reader-service\n    allow jcr:read on /content/dam\nend",
+        "set ACL for content-writer-service\n    allow jcr:read,rep:write on /content/dam\n    allow jcr:read,rep:write on /var/workflow\nend",
+        "create group content-reviewers with path /home/groups/demo-workflow",
+        "create group image-reviewers with path /home/groups/demo-workflow",
+        "create group video-reviewers with path /home/groups/demo-workflow",
+        "create group document-reviewers with path /home/groups/demo-workflow",
+        "create group senior-approvers with path /home/groups/demo-workflow",
+        "create group brand-managers with path /home/groups/demo-workflow",
+        "create group legal-reviewers with path /home/groups/demo-workflow",
+        "create group content-directors with path /home/groups/demo-workflow",
+        "set ACL for content-reviewers, image-reviewers, video-reviewers, document-reviewers, senior-approvers, brand-managers, legal-reviewers, content-directors\n    allow jcr:read on /content/dam\nend",
+        "add content-reviewers, image-reviewers, video-reviewers, document-reviewers, senior-approvers, brand-managers, legal-reviewers, content-directors to group workflow-users"
+    ],
+    "_comment2": "ServiceUserMapperImpl maps com.demo.workflow.core:workflow-service to content-reader-service and :asset-processor to content-writer-service. Neither system user existed, so getServiceResourceResolver() failed at runtime."
+}

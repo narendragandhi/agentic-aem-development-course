@@ -5,14 +5,12 @@
           xmlns:nt="http://www.jcp.org/jcr/nt/1.0"
     jcr:primaryType="cq:Page">
     <jcr:content
-        cq:designPath="/libs/settings/wcm/designs/default"
         cq:template="/libs/cq/workflow/templates/model"
-        jcr:primaryType="cq:WorkflowModel"
+        jcr:primaryType="cq:PageContent"
         jcr:title="Asset Processing Workflow"
+        jcr:description="Comprehensive asset processing with parallel metadata extraction, rendition generation, and watermarking"
         sling:resourceType="cq/workflow/components/pages/model"
-        description="Comprehensive asset processing with parallel metadata extraction, rendition generation, and watermarking"
-        tags="[workflow:dam]"
-        title="Asset Processing Workflow">
+        cq:tags="[workflow:dam]">
         <flow jcr:primaryType="nt:unstructured">
             <node0
                 jcr:primaryType="nt:unstructured"

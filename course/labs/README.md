@@ -28,7 +28,7 @@ A focused 24-hour course on Agentic Development for AEM using BMAD, BEAD, and Ga
 
 ## Prerequisites
 
-- Java 11+
+- Java 17+
 - Maven 3.8+
 - Git
 - Docker (for optional ClamAV integration and Dispatcher MCP)
@@ -41,8 +41,8 @@ A focused 24-hour course on Agentic Development for AEM using BMAD, BEAD, and Ga
 
 ```bash
 # Clone repository
-git clone https://github.com/your-org/agentic-aem-course.git
-cd agentic-aem-course
+git clone https://github.com/narendragandhi/agentic-aem-development-course.git
+cd agentic-aem-development-course
 
 # Build and verify
 mvn clean install

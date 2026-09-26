@@ -64,7 +64,7 @@ Fatal error compiling: invalid target release: 11
 # Check Java version
 java -version
 
-# Set JAVA_HOME to JDK 11
+# Set JAVA_HOME to JDK 17
 export JAVA_HOME=/path/to/jdk-11
 ```
 

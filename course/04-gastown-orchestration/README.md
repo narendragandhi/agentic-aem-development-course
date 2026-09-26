@@ -395,14 +395,14 @@ project:
   bead_path: course/03-bead-tasks/.issues
 
 mayor:
-  model: claude-3-opus
+  model: claude-opus-5
   max_parallel_agents: 3
   session_timeout: 3600  # seconds
   checkpoint_interval: 300  # seconds
 
 agents:
   aem-coder:
-    model: claude-3-opus
+    model: claude-opus-5
     specialization: aem-java-development
     tools:
       - read
@@ -415,7 +415,7 @@ agents:
     max_tokens: 100000
 
   aem-tester:
-    model: claude-3-sonnet
+    model: claude-sonnet-5
     specialization: aem-testing
     tools:
       - read
@@ -427,7 +427,7 @@ agents:
     max_tokens: 50000
 
   aem-reviewer:
-    model: claude-3-opus
+    model: claude-opus-5
     specialization: code-review
     tools:
       - read
@@ -685,7 +685,7 @@ agents:
   # ... existing agents ...
 
   aem-spec-writer:
-    model: claude-3-opus
+    model: claude-opus-5
     specialization: tdd-specification-tests
     tools:
       - read

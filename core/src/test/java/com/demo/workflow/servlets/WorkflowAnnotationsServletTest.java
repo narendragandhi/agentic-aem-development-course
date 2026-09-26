@@ -2,6 +2,8 @@ package com.demo.workflow.servlets;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import io.wcm.testing.mock.aem.junit5.AemContext;
+import io.wcm.testing.mock.aem.junit5.AemContextExtension;
 import org.apache.sling.api.SlingHttpServletRequest;
 import org.apache.sling.api.SlingHttpServletResponse;
 import org.apache.sling.api.resource.Resource;
@@ -22,6 +24,7 @@ import java.io.PrintWriter;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,8 +34,15 @@ import static org.mockito.Mockito.*;
 /**
  * Unit tests for WorkflowAnnotationsServlet
  */
-@ExtendWith(MockitoExtension.class)
+@ExtendWith({MockitoExtension.class, AemContextExtension.class})
 class WorkflowAnnotationsServletTest {
+
+    /**
+     * The create path walks the resource tree with ResourceUtil.getOrCreateResource(),
+     * which a bare Mockito ResourceResolver cannot satisfy. Those tests use a real
+     * mock repository instead.
+     */
+    final AemContext context = new AemContext();
 
     private WorkflowAnnotationsServlet servlet;
 
@@ -51,7 +61,8 @@ class WorkflowAnnotationsServletTest {
     void setUp() throws Exception {
         servlet = new WorkflowAnnotationsServlet();
         responseWriter = new StringWriter();
-        when(response.getWriter()).thenReturn(new PrintWriter(responseWriter));
+        // lenient: the AemContext-based tests write through context.response() instead
+        lenient().when(response.getWriter()).thenReturn(new PrintWriter(responseWriter));
     }
 
     @Nested
@@ -110,16 +121,15 @@ class WorkflowAnnotationsServletTest {
             body.addProperty("contentPath", "/content/dam/test.png");
             body.add("annotations", new com.google.gson.JsonArray());
 
-            BufferedReader reader = new BufferedReader(new StringReader(body.toString()));
-            when(request.getReader()).thenReturn(reader);
-            when(request.getResourceResolver()).thenReturn(resourceResolver);
-            when(resourceResolver.getResource(anyString())).thenReturn(null);
-            when(resourceResolver.getUserID()).thenReturn("admin");
+            context.request().setCharacterEncoding(StandardCharsets.UTF_8.name());
+            context.request().setContent(body.toString().getBytes(StandardCharsets.UTF_8));
 
-            servlet.doPost(request, response);
+            servlet.doPost(context.request(), context.response());
 
-            String output = responseWriter.toString();
-            assertTrue(output.contains("\"success\":true"));
+            assertTrue(context.response().getOutputAsString().contains("\"success\":true"));
+            assertNotNull(
+                context.resourceResolver().getResource("/var/workflow/annotations/wf-123/dam_test.png"),
+                "Annotations node should have been created");
         }
 
         @Test

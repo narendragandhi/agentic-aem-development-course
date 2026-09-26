@@ -1,5 +1,6 @@
 {
-    "defaultApprover": "content-reviewers",
-    "highValueGroup": "senior-reviewers",
-    "highValueThreshold": 10485760
+    "_comment": "Keys must match the @ObjectClassDefinition on AssetApprovalParticipantChooser.Config. The previous keys (defaultApprover, highValueGroup, highValueThreshold) matched nothing and were silently ignored.",
+    "defaultReviewers": "content-reviewers",
+    "seniorApprovers": "senior-approvers",
+    "largeFileThreshold": 10485760
 }

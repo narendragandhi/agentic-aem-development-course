@@ -1,11 +1,11 @@
 # Agentic AEM Development Course
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Tests](https://img.shields.io/badge/Tests-233%20passing-green)](core/src/test)
-[![AEM Version](https://img.shields.io/badge/AEM-6.5%2B-blue)](https://experienceleague.adobe.com/docs/experience-manager-65.html)
-[![Java](https://img.shields.io/badge/Java-11%2B-orange)](https://www.java.com/)
+[![Build](https://github.com/narendragandhi/agentic-aem-development-course/actions/workflows/build.yml/badge.svg)](https://github.com/narendragandhi/agentic-aem-development-course/actions/workflows/build.yml)
+[![AEM Version](https://img.shields.io/badge/AEM-Cloud%20Service-blue)](https://experienceleague.adobe.com/docs/experience-manager-cloud-service.html)
+[![Java](https://img.shields.io/badge/Java-17%2B-orange)](https://www.java.com/)
 
-A comprehensive course on **Agentic Development for AEM** using **BMAD**, **BEAD**, and **GasTown** methodologies. Features a production-ready **Secure Asset Approval Workflow** as the hands-on case study.
+A comprehensive course on **Agentic Development for AEM** using **BMAD**, **BEAD**, and **GasTown** methodologies. The hands-on case study is a **Secure Asset Approval Workflow** that builds, deploys and runs on a real AEM instance - see [Verified on](#verified-on) for exactly what has been checked and what has not.
 
 ```
 ┌─────────────────────────────────────────────────────────────────────────────┐
@@ -22,7 +22,7 @@ A comprehensive course on **Agentic Development for AEM** using **BMAD**, **BEAD
 │   │  Phases     │    │  Tracking   │    │  Orchestr.  │                    │
 │   └─────────────┘    └─────────────┘    └─────────────┘                    │
 │                                                                             │
-│   🔧 Build a Production-Ready Case Study:                                  │
+│   🔧 Build a Deployable Case Study:                                        │
 │      Secure Asset Approval Workflow with Antivirus Scanning                │
 │                                                                             │
 └─────────────────────────────────────────────────────────────────────────────┘
@@ -367,10 +367,33 @@ Launchers automatically trigger workflows based on content events. Configuration
 | `MODIFIED` | `/content/demo-site/.*` | Content Approval | `cq:PageContent` |
 | `CREATED,MODIFIED` | `/content/experience-fragments/demo-site/production/.*` | Multi-Level Approval | `cq:PageContent` |
 
+## Verified on
+
+Last verified 2026-09-21 against the AEM as a Cloud Service SDK (author, Java 21 runtime):
+
+| Check | Result |
+|-------|--------|
+| `mvn clean install` (5 modules) | 233/233 tests pass |
+| `agentic-aem-course.all` installed via Package Manager | OK |
+| `com.demo.workflow.core` bundle | Active |
+| OSGi components | 29/29 active |
+| Workflow models under `/var/workflow/models` | 4 installed |
+| `secure-asset-approval` started on a DAM asset | Runs: AV scan (MOCK, CLEAN) -> OR-split -> Level 1 review |
+| Participant routing | `tiny.png` -> `image-reviewers`, `smoke-test.txt` -> `content-reviewers` |
+| `/bin/workflow/health/antivirus` | 200, reports `WARN`/`MOCK` |
+| `/bin/workflow/comments` anonymous | 401 |
+
+**Not verified:** a real ClamAV daemon (the scan engine runs in MOCK mode), the publish
+tier, Cloud Manager pipelines, and the approval steps past Level 1 - the workflow parks
+on a human review task, which nobody has completed end to end. "Production-ready" in the
+sections below means the patterns are production-shaped, not that this has run in production.
+
+---
+
 ## Requirements
 
-- Java 11+
-- Maven 3.6+
+- Java 17+
+- Maven 3.9+
 - AEM as a Cloud Service SDK (local instance on port 4502)
 - Docker (for ClamAV local development)
 
