@@ -1,0 +1,25 @@
+{
+  "name": "agentic-aem-course-video",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion compositions for the Agentic AEM Development Course",
+  "scripts": {
+    "studio": "remotion studio",
+    "render:intro": "remotion render CourseIntro out/01-course-intro.mp4",
+    "render:workflow": "remotion render WorkflowArchitecture out/02-workflow-architecture.mp4",
+    "render:verified": "remotion render VerifiedRun out/03-verified-run.mp4",
+    "render:all": "npm run render:intro && npm run render:workflow && npm run render:verified"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.529",
+    "@remotion/google-fonts": "4.0.529",
+    "@remotion/transitions": "4.0.529",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "remotion": "4.0.529"
+  },
+  "devDependencies": {
+    "@types/react": "19.0.0",
+    "typescript": "5.7.2"
+  }
+}

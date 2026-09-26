@@ -1,6 +1,23 @@
 # Video Script Outlines
 # Agentic Development for AEM Course
 
+## Rendered videos
+
+Three explainers are built with Remotion and render from source in `video/`:
+
+| Composition | Length | Covers |
+|---|---|---|
+| `CourseIntro` | ~38s | Course overview, the three methodologies, the tooling module, verification status |
+| `WorkflowArchitecture` | ~46s | The Secure Asset Approval model end to end, and why each model ships twice |
+| `VerifiedRun` | ~50s | Real build/deploy/`error.log` output, plus what is *not* verified |
+
+```bash
+cd video && npm install && npm run render:all
+```
+
+The scripts below are for the talking-head and screen-recording videos, which
+still need to be produced.
+
 ## Production Guidelines
 
 | Aspect | Specification |
