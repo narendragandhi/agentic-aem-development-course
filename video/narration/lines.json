@@ -1,0 +1,28 @@
+{
+  "CourseIntro": [
+    {"id": "title", "text": "Agentic development for A E M. Build a secure asset approval workflow, and prove it runs."},
+    {"id": "build", "text": "The case study is a real workflow: antivirus scanning, conditional routing, three levels of approval, and an audit trail."},
+    {"id": "methods", "text": "Three methods carry it. B MAD structures the phases. BEAD tracks tasks an agent can pick up. GasTown runs several agents at once."},
+    {"id": "tooling", "text": "Module five is the part you can use on Monday: agents dot M D, Adobe's agent skills, and M C P servers wired to a real instance."},
+    {"id": "verified", "text": "Two hundred thirty three tests pass. Twenty nine components go active. The workflow runs. What hasn't been checked is listed too."},
+    {"id": "end", "text": "M I T licensed, thirty one labs, and on GitHub now."}
+  ],
+  "WorkflowArchitecture": [
+    {"id": "title", "text": "The secure asset approval workflow. Twenty one nodes, twenty four transitions."},
+    {"id": "scan", "text": "An asset lands. The antivirus step scans it and advances on its own. No human waits on a virus scan."},
+    {"id": "branches", "text": "Then an or split reads the scan status. Infected files go to quarantine and notify security. Clean files go to review."},
+    {"id": "routing", "text": "The review step is dynamic. A chooser service reads the asset, then routes on mime type. Images to image reviewers, documents to document reviewers."},
+    {"id": "escalate", "text": "Approval climbs three levels, content, senior, director, then publishes the asset and writes an audit record."},
+    {"id": "deployed", "text": "Every model ships twice. The design copy under conf, and the runtime copy under var that A E M actually starts."},
+    {"id": "end", "text": "Lab four builds it. Lab twenty eight takes the process steps apart."}
+  ],
+  "VerifiedRun": [
+    {"id": "title", "text": "A green test suite is not a deployment. So, does it actually run?"},
+    {"id": "build", "text": "First the build. Five modules, two hundred thirty three tests, all passing. Before this, the reactor never got past the first module."},
+    {"id": "deploy", "text": "Then deploy. The package installs, but the bundle sits in Installed. Two import ranges cannot resolve, because the S D K jar ships newer packages than the instance exports. Widen them, and it goes Active."},
+    {"id": "run", "text": "Now start the workflow. The scan returns clean. The or split takes branch zero. The chooser picks image reviewers, and the instance parks on a human review task, which is exactly right."},
+    {"id": "endpoints", "text": "The health check answers, and reports honestly that it is running a mock scanner. The comments servlet returns four oh one without credentials."},
+    {"id": "notverified", "text": "Here is where the evidence stops. No real clam A V, no publish tier, no Cloud Manager, nothing past level one."},
+    {"id": "end", "text": "The full table is in the read me."}
+  ]
+}

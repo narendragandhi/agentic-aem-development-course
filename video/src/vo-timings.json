@@ -1,0 +1,128 @@
+{
+  "CourseIntro": [
+    {
+      "id": "title",
+      "file": "vo/CourseIntro-00-title.mp3",
+      "seconds": 5.186,
+      "origin": "synth"
+    },
+    {
+      "id": "build",
+      "file": "vo/CourseIntro-01-build.mp3",
+      "seconds": 7.245,
+      "origin": "synth"
+    },
+    {
+      "id": "methods",
+      "file": "vo/CourseIntro-02-methods.mp3",
+      "seconds": 8.024,
+      "origin": "synth"
+    },
+    {
+      "id": "tooling",
+      "file": "vo/CourseIntro-03-tooling.mp3",
+      "seconds": 8.514,
+      "origin": "synth"
+    },
+    {
+      "id": "verified",
+      "file": "vo/CourseIntro-04-verified.mp3",
+      "seconds": 7.593,
+      "origin": "synth"
+    },
+    {
+      "id": "end",
+      "file": "vo/CourseIntro-05-end.mp3",
+      "seconds": 3.758,
+      "origin": "synth"
+    }
+  ],
+  "WorkflowArchitecture": [
+    {
+      "id": "title",
+      "file": "vo/WorkflowArchitecture-00-title.mp3",
+      "seconds": 4.981,
+      "origin": "synth"
+    },
+    {
+      "id": "scan",
+      "file": "vo/WorkflowArchitecture-01-scan.mp3",
+      "seconds": 6.614,
+      "origin": "synth"
+    },
+    {
+      "id": "branches",
+      "file": "vo/WorkflowArchitecture-02-branches.mp3",
+      "seconds": 7.406,
+      "origin": "synth"
+    },
+    {
+      "id": "routing",
+      "file": "vo/WorkflowArchitecture-03-routing.mp3",
+      "seconds": 9.149,
+      "origin": "synth"
+    },
+    {
+      "id": "escalate",
+      "file": "vo/WorkflowArchitecture-04-escalate.mp3",
+      "seconds": 6.928,
+      "origin": "synth"
+    },
+    {
+      "id": "deployed",
+      "file": "vo/WorkflowArchitecture-05-deployed.mp3",
+      "seconds": 6.974,
+      "origin": "synth"
+    },
+    {
+      "id": "end",
+      "file": "vo/WorkflowArchitecture-06-end.mp3",
+      "seconds": 3.882,
+      "origin": "synth"
+    }
+  ],
+  "VerifiedRun": [
+    {
+      "id": "title",
+      "file": "vo/VerifiedRun-00-title.mp3",
+      "seconds": 4.223,
+      "origin": "synth"
+    },
+    {
+      "id": "build",
+      "file": "vo/VerifiedRun-01-build.mp3",
+      "seconds": 8.825,
+      "origin": "synth"
+    },
+    {
+      "id": "deploy",
+      "file": "vo/VerifiedRun-02-deploy.mp3",
+      "seconds": 12.746,
+      "origin": "synth"
+    },
+    {
+      "id": "run",
+      "file": "vo/VerifiedRun-03-run.mp3",
+      "seconds": 11.326,
+      "origin": "synth"
+    },
+    {
+      "id": "endpoints",
+      "file": "vo/VerifiedRun-04-endpoints.mp3",
+      "seconds": 7.744,
+      "origin": "synth"
+    },
+    {
+      "id": "notverified",
+      "file": "vo/VerifiedRun-05-notverified.mp3",
+      "seconds": 7.357,
+      "origin": "synth"
+    },
+    {
+      "id": "end",
+      "file": "vo/VerifiedRun-06-end.mp3",
+      "seconds": 1.661,
+      "origin": "synth"
+    }
+  ]
+}

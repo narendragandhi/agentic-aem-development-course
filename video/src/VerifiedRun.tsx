@@ -3,13 +3,17 @@ import {AbsoluteFill} from 'remotion';
 import {TransitionSeries, linearTiming} from '@remotion/transitions';
 import {fade} from '@remotion/transitions/fade';
 import {c, fonts} from './theme';
+import {sceneFrames, totalFrames} from './vo';
 import {Frame} from './components/Frame';
+import {Narration} from './components/Narration';
 import {Reveal} from './components/Reveal';
 import {Terminal} from './components/Terminal';
 
-const SCENES = [140, 260, 330, 350, 230, 210, 120];
+/** Minimum time on screen per slide, before narration length is considered. */
+const MIN_SECONDS = [4.7, 8.7, 11, 11.7, 7.7, 7, 4];
 const XFADE = 15;
-export const VERIFIED_DURATION = SCENES.reduce((a, b) => a + b, 0) - XFADE * (SCENES.length - 1);
+const SCENES = sceneFrames('VerifiedRun', MIN_SECONDS);
+export const VERIFIED_DURATION = totalFrames(SCENES, XFADE);
 
 const Title: React.FC = () => (
   <Frame>
@@ -188,6 +192,7 @@ export const VerifiedRun: React.FC = () => {
         const seq = (
           <TransitionSeries.Sequence key={`s${i}`} durationInFrames={SCENES[i]} premountFor={30}>
             <Scene />
+            <Narration composition="VerifiedRun" index={i} />
           </TransitionSeries.Sequence>
         );
         if (i === scenes.length - 1) return [seq];
