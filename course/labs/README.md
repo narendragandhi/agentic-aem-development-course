@@ -123,6 +123,13 @@ Complete the Capstone Project (Lab 8) demonstrating:
 
 Grading: 100 points total (see Lab 8 for rubric)
 
+### Optional: AI Evals
+
+After the capstone, build a regression suite for your agent output with
+[Lab 31: AI Evals](../labs-comprehensive/lab-31-ai-evals/README.md) and the
+[AI Evals module](../11-ai-evals/README.md). It is optional for the taught course
+and strongly recommended for teams adopting agentic development.
+
 ---
 
 ## Support

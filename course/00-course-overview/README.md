@@ -78,6 +78,13 @@ By the end of this course, participants will be able to:
 - [ ] Integrate external services (antivirus, notifications)
 - [ ] Deploy and test in AEM Cloud Service
 
+### 7. Measure Agent Quality with Evals
+- [ ] Run bottom-up error analysis on agent traces
+- [ ] Write binary, assertion-based evals for generated artifacts
+- [ ] Align an LLM-as-judge with human labels using precision and recall
+- [ ] Apply the evaluation -> monitoring -> continual-improvement flywheel
+- [ ] Wire evals into BMAD, BEAD, GasTown, and TDD workflows
+
 ---
 
 ## Target Audience
@@ -228,6 +235,16 @@ By the end of this course, participants will be able to:
 - **Lab 13.2**: Implement coverage requirements
 - **Lab 13.3**: Set up quality pipeline
 
+### Module 14: AI Evals for Agentic Development (6 hours + optional lab)
+- Why evals: systematic measurement vs vibe checks
+- Error analysis: traces, bottom-up taxonomy, criteria drift
+- Level 1 unit evals: binary assertions and synthetic test cases
+- Level 2 human and model evals: LLM-as-judge and alignment
+- The data flywheel: evaluation, monitoring, continual improvement
+- AEM-specific eval sets and CI integration
+- **Lab 14.1**: Build an eval set for an AEM agent (4 hours)
+- Reference: [Module 11: AI Evals](../11-ai-evals/README.md)
+
 ---
 
 ## Course Materials
@@ -272,11 +289,19 @@ course/
 │   ├── lab-07-quality-deployment/
 │   └── lab-08-capstone/
 ├── labs-comprehensive/        # Comprehensive Labs (50 hours)
-│   ├── lab-01 through lab-15  # (15 detailed labs)
+│   ├── lab-01 through lab-31  # (31 detailed labs, incl. lab-31-ai-evals)
 ├── 06-instructor-guide/       # Teaching Materials
 │   ├── facilitation-guide.md
 │   ├── assessment-rubrics.md
 │   └── common-issues.md
+├── 11-ai-evals/               # AI Evals Module
+│   ├── README.md
+│   ├── 01-why-evals.md
+│   ├── 02-error-analysis.md
+│   ├── 03-unit-evals.md
+│   ├── 04-human-and-model-evals.md
+│   ├── 05-data-flywheel.md
+│   └── 06-evals-for-agentic-aem.md
 └── assets/                    # Diagrams and Images
     └── diagrams/
 ```

@@ -44,8 +44,9 @@ An in-depth lab library on Agentic Development for AEM using BMAD, BEAD, and Gas
 | 28 | [Workflow Process Steps](lab-28-workflow-process/README.md) | not timed | Expert level: process steps, metadata, payloads |
 | 29 | [AEM Context Testing](lab-29-aem-context-testing/README.md) | not timed | Expert level: AemContext, mock repositories |
 | 30 | [Production Dispatcher](lab-30-dispatcher-production/README.md) | not timed | Expert level: caching, security, invalidation |
+| 31 | [AI Evals](lab-31-ai-evals/README.md) | 4 hours | Error analysis, assertions, LLM-as-judge alignment, CI |
 
-**31 labs, 93 hours of stated durations** (the five expert labs are untimed).
+**32 labs, 97 hours of stated durations** (the five expert labs are untimed).
 Nobody sits through that end to end - see
 [Which labs to actually run](#which-labs-to-actually-run) below.
 
@@ -63,6 +64,10 @@ suite it teaches is the one CI runs on every push.
 **Methodology track (Labs 2, 5, 6, 13).** PRD, BEAD and GasTown. Worth running if
 you are adopting the process, skippable if you only want the AEM and AI tooling.
 
+**Evaluation track (Lab 31).** Error analysis, Level 1 assertions, judge alignment,
+and CI wiring. Run it after the core track once you are producing enough agent
+output to measure; it turns the other labs' artifacts into a regression suite.
+
 **Reference track (everything else).** Self-contained treatments of specific AEM
 topics - Dispatcher, Oak indexing, GraphQL, SonarQube, Snyk, visual regression -
 written to be read when you hit that problem, not worked through in order. They are
@@ -72,9 +77,9 @@ not wired into the case study and are not covered by CI.
 
 ## Comparison with Main Course
 
-| Aspect | Main (27.5h) | Comprehensive (93h+, 31 labs) |
+| Aspect | Main (27.5h) | Comprehensive (97h+, 32 labs) |
 |--------|------------|---------------------|
-| Labs | 9 | 31 |
+| Labs | 9 | 32 |
 | Agentic AI | Partial | Full (All labs) |
 | TDD | Yes | Yes (All labs) |
 | BMAD | Yes | Yes |

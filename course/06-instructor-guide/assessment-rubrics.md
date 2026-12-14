@@ -87,6 +87,23 @@
 | Deployment | 2 | Package deploys successfully |
 | Smoke tests | 2 | End-to-end verification |
 
+### Lab 31: AI Evals (optional extension, 100 points)
+
+Use this rubric when assigning the evals lab. It is an extension, not part of the
+standard 100-point course total.
+
+| Criteria | Points | Description |
+|----------|--------|-------------|
+| Error analysis | 20 | 20+ traces reviewed; taxonomy with counts and example IDs |
+| Level 1 coverage | 25 | Cases map to top failure modes; narrow assertions; execution checks |
+| Runner correctness | 15 | Deterministic; clear output; non-zero exit on failure |
+| Judge alignment | 20 | Human labels; confusion matrix; precision/recall; one iteration |
+| Loop closure | 10 | BEAD tasks for failures; CI or pre-commit wiring |
+| Documentation | 10 | Decisions, taxonomy, and rubrics explained and versioned |
+
+Passing: 70 points. Distinction: 90+ with a documented regression caught by the
+suite.
+
 ---
 
 ## Knowledge Quiz Rubric (20 points)

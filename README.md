@@ -46,6 +46,7 @@ agentic-aem-development-course/
 │   ├── 08-assessments/                  # Knowledge quizzes
 │   ├── 09-video-scripts/                # Video content scripts
 │   ├── 10-tdd-integration/              # TDD integration guide
+│   ├── 11-ai-evals/                     # AI evals: error analysis, assertions, judges
 │   ├── assets/                          # Course assets
 │   ├── labs/                            # Hands-on labs
 │   └── labs-comprehensive/              # Comprehensive lab exercises
@@ -68,6 +69,7 @@ agentic-aem-development-course/
 | **BMAD** | Business-driven development phases | Structured project lifecycle |
 | **BEAD** | Issue/task tracking with YAML | AI-friendly task management |
 | **GasTown** | Multi-agent orchestration | Coordinated AI development |
+| **AI Evals** | Systematic quality measurement | Trustworthy, measurable agent output |
 
 ## Case Study Features
 

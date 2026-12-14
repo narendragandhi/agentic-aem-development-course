@@ -9,7 +9,7 @@
 **Title:** Agentic Development for AEM - BMAD, BEAD & GasTown  
 **Subtitle:** Build production-ready AEM workflows with AI-driven development methodologies  
 **Level:** Intermediate to Advanced  
-**Duration:** 25 hours of video content  
+**Duration:** about 33 hours of core content (plus a 4-hour optional evals lab)  
 **Prerequisites:** Java basics, AEM fundamentals
 
 ---
@@ -26,6 +26,7 @@ After completing this course, you will be able to:
 6. **Implement security scanning** with OWASP patterns
 7. **Configure AEM Cloud** deployments
 8. **Optimize AEM performance** with Oak indexing
+9. **Measure agent quality** with AI evals: error analysis, binary assertions, LLM-as-judge alignment, and data flywheels
 
 ---
 
@@ -91,6 +92,23 @@ After completing this course, you will be able to:
 
 **Project:** Deploy to AEM Cloud
 
+### Module 6: Evaluation & Quality (about 7.75 hours + optional 4-hour lab)
+
+| Lesson | Duration | Topics |
+|--------|----------|--------|
+| 1. Why Evals | 45 min | Vibe checks vs systematic measurement, three levels of evaluation |
+| 2. Error Analysis | 1.5 hours | Trace review, bottom-up taxonomy, criteria drift |
+| 3. Unit Evals | 1.5 hours | Binary assertions, scoped tests, synthetic test cases |
+| 4. Human & Model Evals | 1.5 hours | Traces, LLM-as-judge, alignment, precision/recall |
+| 5. The Data Flywheel | 1 hour | Evaluation, monitoring, continual improvement, A/B |
+| 6. Evals for Agentic AEM | 1.5 hours | AEM eval sets, execution checks, CI wiring |
+
+**Project:** Build and run an eval set for an AEM agent (Lab 31)
+
+> This module is based on the methods of Hamel Husain and Shreya Shankar. See
+> [`course/11-ai-evals/`](../course/11-ai-evals/README.md) for the material and
+> primary references.
+
 ---
 
 ## Prerequisites
@@ -115,6 +133,10 @@ After completing this course, you will be able to:
 | Quizzes | 20% | End-of-module questions |
 | Projects | 40% | 5 major implementations |
 | Final Project | 20% | Complete Secure Asset Workflow |
+
+> The evaluation module adds its own rubric: students are graded on error analysis,
+> Level 1 assertions, runner correctness, judge alignment, and CI wiring. See
+> [Lab 31](../course/labs-comprehensive/lab-31-ai-evals/README.md).
 
 ---
 

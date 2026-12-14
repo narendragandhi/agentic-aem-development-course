@@ -208,6 +208,48 @@
 
 ---
 
+## Module 6: Evaluation & Quality
+
+### Quiz 10: AI Evals
+
+**Q1: How do Hamel Husain and Shreya Shankar define "evals"?**
+- A) A public model leaderboard
+- B) The systematic measurement of application quality
+- C) A single overall quality score
+- D) A one-time launch checklist
+
+**Q2: Which activity should come first when building an eval system?**
+- A) Buying an eval dashboard
+- B) Looking at traces and doing bottom-up error analysis
+- C) Choosing a Likert scale
+- D) Fine-tuning a judge model
+
+**Q3: Why do Hamel and Shreya recommend binary pass/fail judgments over 1-5 scales?**
+- A) Binary labels are easier to agree on; nuance belongs in the critique
+- B) Scales cannot be stored in a database
+- C) Binary labels require no documentation
+- D) Scales are always more accurate
+
+**Q4: How should you validate an LLM-as-judge?**
+- A) Trust it if the outputs look plausible
+- B) Compare it with human labels using precision and recall
+- C) Use raw agreement even when classes are imbalanced
+- D) Let the model judge its own output
+
+**Q5: What is "criteria drift"?**
+- A) The model's latency increasing over time
+- B) Evaluation criteria evolving as people review more outputs
+- C) A bug in the vector database
+- D) The judge model changing providers
+
+**Q6: Which of these is a Level 1 (unit) eval for an AEM coding agent?**
+- A) A reviewer's overall impression of the service design
+- B) An assertion that the generated service uses `@Reference` instead of `new`
+- C) An A/B test of user approval rates
+- D) A stakeholder interview
+
+---
+
 ## Answer Key
 
 ### Quiz 1
@@ -236,3 +278,6 @@
 
 ### Quiz 9
 1. B, 2. B, 3. B
+
+### Quiz 10
+1. B, 2. B, 3. A, 4. B, 5. B, 6. B
